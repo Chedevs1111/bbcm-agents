@@ -5,82 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BBM Agents — The Agents</title>
   <meta name="description" content="The five WhatsApp agents of BBM Agents, each shown as its real n8n workflow.">
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="glass.css">
   <style>
-    :root {
-      --navy: #0f1f3d;
-      --navy-2: #1b2f57;
-      --gold: #c9a227;
-      --gold-soft: #f3e7bf;
-      --paper: #f7f5ef;
-      --card: #ffffff;
-      --ink: #1d2433;
-      --muted: #5d6677;
-      --line: #e3ddcc;
-      --wa: #dcf8c6;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    a { color: var(--navy); }
-    header { background: var(--navy); color: #fff; border-bottom: 4px solid var(--gold); padding: 40px 16px 0; }
-    .wrap { max-width: 1100px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
-    .brand { color: var(--gold); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; font-weight: 700; }
-    .top a { color: var(--gold-soft); font-size: 14px; }
-    h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(28px, 5vw, 42px); margin: 8px 0; }
-    header p { margin: 0 0 24px; color: #cfd6e4; max-width: 680px; }
-    nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
-    nav button {
-      font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer;
-      background: transparent; color: #cfd6e4; border: 0; border-radius: 8px 8px 0 0; padding: 10px 16px;
-    }
-    nav button[aria-selected="true"] { background: var(--paper); color: var(--navy); font-weight: 700; }
-    nav button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-    main { padding: 28px 16px 16px; }
-    .intro { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start; margin-bottom: 28px; }
-    h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 30px; margin: 0 0 6px; color: var(--navy); }
-    .lead { margin: 0 0 16px; color: var(--muted); }
-    dl { margin: 0; }
-    dl div { padding: 10px 0; border-top: 1px solid var(--line); }
-    dt { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--navy); }
-    dd { margin: 2px 0 0; }
-    .chat { background: #ece5dd; border-radius: 10px; padding: 16px; border: 1px solid var(--line); }
-    .chat h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-    .msg { max-width: 88%; padding: 8px 12px; border-radius: 8px; margin: 0 0 8px; font-size: 15px; box-shadow: 0 1px 0 rgba(0,0,0,.08); }
-    .msg.in { background: #fff; }
-    .msg.out { background: var(--wa); margin-left: auto; }
-    .msg small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
-    .buttons { display: flex; gap: 6px; margin-top: 8px; }
-    .buttons span { flex: 1; text-align: center; background: #fff; color: #128c7e; border-radius: 6px; padding: 4px; font-size: 14px; font-weight: 600; }
-    .flow { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 20px; margin-bottom: 20px; }
-    .flow h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 22px; margin: 0; color: var(--navy); }
-    .flow p { margin: 2px 0 12px; color: var(--muted); font-size: 15px; }
-    n8n-demo {
-      display: block;
-      --n8n-workflow-min-height: 480px;
-      --n8n-iframe-border-radius: 8px;
-      --n8n-overlay-background-color: var(--navy);
-      --n8n-interact-button-color: #fff;
-    }
-    .status { color: var(--muted); font-size: 14px; padding: 12px 0; }
-    footer { padding: 4px 16px 40px; }
-    .note { color: var(--muted); font-size: 14px; margin: 0; max-width: 820px; }
-    @media (max-width: 820px) {
-      .intro { grid-template-columns: 1fr; }
-      n8n-demo { --n8n-workflow-min-height: 360px; }
-    }
+    main { padding: 8px 0 16px; } footer { padding: 8px 0 40px; }
+    #tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-top: 26px; padding: 3px; }
+    #tabs button { flex: none; } #tabs [aria-selected="true"] { background: var(--metal); color: #17120a; }
+    .intro { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start; margin-bottom: 18px; }
+    .lead, .flow p { color: var(--soft); margin: 4px 0 14px; }
+    dl { margin: 0; } dl div { padding: 12px 0; border-top: 1px solid var(--line); } dt { font-size: 14px; font-weight: 700; color: var(--gold-hi); } dd { margin: 2px 0 0; }
+    .chat h3 { margin: 0 0 14px; }
+    .msg { max-width: 88%; padding: 10px 14px; border-radius: 18px; margin: 0 0 10px; font-size: 15px; box-shadow: inset 0 1px 0 rgb(255 255 255/.25); }
+    .msg.in { background: rgb(255 255 255/.12); border-bottom-left-radius: 5px; } .msg.out { background: rgb(27 126 92/.72); margin-left: auto; border-bottom-right-radius: 5px; }
+    .msg small { display: block; color: #d5deee; font-size: 13px; }
+    .buttons { display: flex; gap: 6px; margin-top: 8px; } .buttons span { flex: 1; text-align: center; background: rgb(255 255 255/.18); border-radius: 99px; padding: 5px; font-size: 14px; font-weight: 600; }
+    .flow { margin-bottom: 18px; } .flow h3 { font-size: 23px; } .status { color: var(--soft); }
+    n8n-demo { display: block; --n8n-workflow-min-height: 480px; --n8n-iframe-border-radius: 16px; --n8n-overlay-background-color: #0f1f3d; --n8n-interact-button-color: #fff; }
+    @media (max-width: 820px) { .intro { grid-template-columns: minmax(0, 1fr); } n8n-demo { --n8n-workflow-min-height: 360px; } }
   </style>
 </head>
 <body>
-  <header>
-    <div class="wrap">
-      <div class="top">
-        <div class="brand">BBM Agents</div>
-        <div><a href="enquiries.html">Enquiry desk</a> &nbsp; <a href="./">Savings calculator</a> &nbsp; <a href="https://chedevs1111.github.io/bbcm-website/">BBM Legal website</a></div>
-      </div>
-      <h1>Meet the agents</h1>
-      <p>Five assistants that work on the firm's WhatsApp. Below each one is its real workflow — the same one installed for the firm — and an example of what it sends. Click a flowchart to move around it.</p>
-      <nav role="tablist" aria-label="Agents" id="tabs"></nav>
-    </div>
+  <div class="top pane"><a href="agents.html"><img src="logo.svg" alt="BBM Legal" width="103" height="40"></a><nav aria-label="Main"><a href="agents.html" aria-current="page">Agents</a><a href="./">Savings</a><a href="enquiries.html">Enquiry desk</a><a href="https://chedevs1111.github.io/bbcm-website/">Website</a></nav></div>
+  <header class="wrap hero">
+    <h1>Meet the agents</h1>
+    <p>Five assistants that work on the firm's WhatsApp. Below each one is its real workflow and an example of what it sends. Click a flowchart to move around it.</p>
+    <div role="tablist" aria-label="Agents" id="tabs"></div>
   </header>
 
   <main>
@@ -224,7 +173,7 @@
       panel.setAttribute('aria-labelledby', `tab-${agent.id}`);
       panel.innerHTML = `
         <section class="intro">
-          <div>
+          <div class="pane">
             <h2>${esc(agent.name)}</h2>
             <p class="lead">${esc(agent.lead)}</p>
             <dl>
@@ -233,10 +182,10 @@
               <div><dt>Waits for the attorney</dt><dd>${esc(agent.waits)}</dd></div>
             </dl>
           </div>
-          <div class="chat"><h3>Example on WhatsApp</h3>${chatHtml(agent.chat)}</div>
+          <div class="chat pane"><h3>Example on WhatsApp</h3>${chatHtml(agent.chat)}</div>
         </section>
         ${agent.flows.map(([file, title, line]) => `
-          <section class="flow">
+          <section class="flow pane">
             <h3>${esc(title)}</h3>
             <p>${esc(line)}</p>
             <div class="status" data-file="${file}">Loading the workflow…</div>
@@ -264,5 +213,6 @@
     window.addEventListener('hashchange', () => show(location.hash.slice(1)));
     show(location.hash.slice(1));
   </script>
+  <script type="module" src="glass.js"></script>
 </body>
 </html>

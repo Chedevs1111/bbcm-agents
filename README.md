@@ -9,6 +9,10 @@ and never send anything a person did not approve.**
 
 ---
 
+## The platform
+
+[`platform/`](platform/README.md) is the password-protected desk: website and email bookings, an email agent, documents, tasks and a weekday report. It is ready to install and works without n8n.
+
 ## The problem
 
 A small general practice (1–5 attorneys; family, conveyancing, wills, debt collection, some

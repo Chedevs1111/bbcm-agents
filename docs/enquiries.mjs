@@ -8,6 +8,7 @@ export const STATUSES = ['New', 'Contacted', 'Consultation booked', 'Client', 'C
 const LABELS = {
   name: /^name:\s*(.+)$/im,
   phone: /^(?:phone|whatsapp):\s*(.+)$/im,
+  email: /^email:\s*(\S+@\S+)\s*$/im,
   topic: /^help needed:\s*(.+)$/im,
   time: /^best time to call:\s*(.+)$/im,
   safe: /^safest way to reach me:\s*(.+)$/im,
