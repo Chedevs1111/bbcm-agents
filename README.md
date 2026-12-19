@@ -81,7 +81,8 @@ install-ready package, not a hosted service.
 A simple client tracker the firm can use today, before any accounts are set up. The
 [BBM Legal website](https://chedevs1111.github.io/bbcm-website/) opens WhatsApp with the client's
 details filled in; staff paste that message into the desk, which sorts it into a card with a
-follow-up date, a conflict check and ready-made replies. It is kept only in that browser and
+follow-up date, a conflict check and ready-made replies. Consultation requests from the website's
+booking page can be confirmed with one message, checked for double bookings and added to a calendar. It is kept only in that browser and
 exports to the **Enquiries** tab of the register.
 
 ## What's in this repository

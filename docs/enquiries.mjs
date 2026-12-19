@@ -11,7 +11,9 @@ const LABELS = {
   topic: /^help needed:\s*(.+)$/im,
   time: /^best time to call:\s*(.+)$/im,
   safe: /^safest way to reach me:\s*(.+)$/im,
-  ref: /^website enquiry (BBM-\S+)/im,
+  slot: /^consultation:\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2})\s*$/im,
+  how: /^meet by:\s*(.+)$/im,
+  ref: /^website (?:enquiry|booking) (BBM-\S+)/im,
 };
 
 /** Read the "Label: value" lines the website puts into WhatsApp and email. Missing ones are ''. */
@@ -38,6 +40,28 @@ export function conflicts(enquiry, all) {
   return all.filter((o) => o.id !== enquiry.id && (same(o.other, enquiry.name) || same(o.name, enquiry.other)));
 }
 
+/** Confirmed consultations at the same time as this one. */
+export function doubleBooked(enquiry, all) {
+  return all.filter((o) => o.id !== enquiry.id && o.slot && o.slot === enquiry.slot && o.status === 'Consultation booked');
+}
+
+/** "2026-12-22 11:00" in words. Slots are South African time, whatever the device is set to. */
+export function slotText(slot) {
+  const [day, time] = slot.split(' ');
+  return `${new Date(`${day}T12:00Z`).toLocaleDateString('en-ZA', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })} at ${time}`;
+}
+
+/** A one-hour calendar entry with a reminder an hour before. It says who, not why: calendars are often shared. */
+export function toIcs(enquiry) {
+  const start = Date.parse(`${enquiry.slot.replace(' ', 'T')}:00+02:00`);
+  const stamp = (t) => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const safe = (s) => String(s ?? '').replace(/[\\;,]/g, '\\$&').replace(/[\r\n]+/g, ' ');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BBM Legal//Enquiry desk//EN', 'BEGIN:VEVENT', `UID:${enquiry.id}@bbm-legal`,
+    `DTSTAMP:${stamp(start)}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(start + 36e5)}`,
+    `SUMMARY:${safe(`Consultation: ${enquiry.name}`)}`, `DESCRIPTION:${safe([enquiry.ref, enquiry.how, enquiry.phone].filter(Boolean).join(' - '))}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Consultation', 'TRIGGER:-PT1H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+}
+
 /** What the client said is safe decides which buttons the desk shows. */
 export function canUse(safe) {
   if (/i will contact you/i.test(safe)) return { whatsapp: false, call: false };
@@ -56,6 +80,6 @@ export function toCsv(all) {
   return [head, ...all.map((e) => [
     e.received, e.name, waNumber(e.phone) || e.phone, e.topic,
     [e.ref, e.safe && `Contact: ${e.safe}`, e.time && `Best time: ${e.time}`, e.note].filter(Boolean).join('; '),
-    conflicts(e, all).length ? 'possible conflict' : 'none found', e.status === 'Consultation booked' ? e.follow : '', e.status,
+    conflicts(e, all).length ? 'possible conflict' : 'none found', e.status === 'Consultation booked' ? e.slot : '', e.status,
   ].map(cell).join(','))].join('\n');
 }

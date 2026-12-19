@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { canUse, conflicts, readEnquiry, toCsv, waNumber } from '../docs/enquiries.mjs';
+import { canUse, conflicts, doubleBooked, readEnquiry, slotText, toCsv, toIcs, waNumber } from '../docs/enquiries.mjs';
 
 const MESSAGE = `Website enquiry BBM-261219-4K7Q
 Name: Thandi Example
@@ -14,7 +14,7 @@ Please contact me to arrange a first conversation.`;
 
 test('reads every line the website sends', () => {
   assert.deepEqual(readEnquiry(MESSAGE), {
-    name: 'Thandi Example', phone: '082 000 0000', topic: 'Divorce', time: 'Morning', safe: 'WhatsApp only', ref: 'BBM-261219-4K7Q',
+    name: 'Thandi Example', phone: '082 000 0000', topic: 'Divorce', time: 'Morning', safe: 'WhatsApp only', slot: '', how: '', ref: 'BBM-261219-4K7Q',
   });
   assert.equal(readEnquiry('Hi, I need help').name, '');
 });
@@ -44,4 +44,25 @@ test('exports the register columns, and no cell can run as a formula', () => {
   const csv = toCsv([{ id: 1, name: '=HYPERLINK("x")', phone: '0820000000', topic: 'Divorce', status: 'New', received: '2026-12-19' }]);
   assert.equal(csv.split('\n')[0], readFileSync(new URL('../register/Enquiries.csv', import.meta.url), 'utf8').trim());
   assert.match(csv, /"'=HYPERLINK\(""x""\)"/);
+});
+
+test('reads the time and meeting type from a website booking', () => {
+  const e = readEnquiry('Website booking BBM-261219-AB12\nName: Thandi Example\nConsultation: 2026-12-22 11:00\nMeet by: Phone call');
+  assert.deepEqual([e.ref, e.slot, e.how], ['BBM-261219-AB12', '2026-12-22 11:00', 'Phone call']);
+  assert.equal(readEnquiry('Consultation: next week').slot, '');
+});
+
+test('only a confirmed consultation blocks a time', () => {
+  const booked = { id: 1, slot: '2026-12-22 11:00', status: 'Consultation booked' };
+  const asked = { id: 2, slot: '2026-12-22 11:00', status: 'New' };
+  assert.deepEqual(doubleBooked(asked, [booked, asked]), [booked]);
+  assert.deepEqual(doubleBooked(booked, [booked, asked]), []);
+  assert.deepEqual(doubleBooked({ id: 3, slot: '' }, [{ id: 4, slot: '', status: 'Consultation booked' }]), []);
+});
+
+test('the calendar entry is South African time, one hour, and cannot be broken by a name', () => {
+  const ics = toIcs({ id: 'x', name: 'A, B\r\nEND:VEVENT', slot: '2026-12-22 11:00', phone: '082' });
+  assert.match(ics, /DTSTART:20261222T090000Z\r\nDTEND:20261222T100000Z/);
+  assert.match(ics, /SUMMARY:Consultation: A\\, B END:VEVENT\r\n/);
+  assert.equal(slotText('2026-12-22 11:00').replace(',', ''), 'Tuesday 22 December at 11:00');
 });

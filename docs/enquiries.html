@@ -40,6 +40,7 @@
     .item { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 10px; animation: in .35s ease-out; }
     .item b { display: block; font-size: 16px; overflow-wrap: anywhere; } .item p { margin: 4px 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
     .item .warn { color: #7a1f14; font-weight: 600; } .item select, .item input { font-size: 14px; padding: 6px 8px; }
+    .item .slot { color: var(--navy); font-weight: 700; background: var(--gold-soft); border-radius: 6px; padding: 6px 8px; }
     .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .note { color: var(--muted); font-size: 14px; max-width: 820px; }
     @keyframes in { from { opacity: 0; transform: translateY(8px); } }
@@ -66,6 +67,8 @@
           <label>Other party's name, for a conflict check<input name="other" maxlength="80"></label>
           <label>Best time to call<input name="time" maxlength="40"></label>
           <label>Safest way to reach them<select name="safe"><option>WhatsApp or phone</option><option>WhatsApp only</option><option>Phone call only</option><option>I will contact you</option></select></label>
+          <label>Consultation time<input name="slot" type="datetime-local"></label>
+          <label>Meet by<input name="how" maxlength="40" placeholder="Phone call, WhatsApp video call or in person"></label>
           <label>Follow up on<input name="follow" type="date"></label>
           <label>Note<input name="note" maxlength="300"></label>
         </div>
@@ -83,7 +86,7 @@
   </div></main>
 
   <script type="module">
-    import { STATUSES, canUse, conflicts, readEnquiry, toCsv, waNumber } from './enquiries.mjs';
+    import { STATUSES, canUse, conflicts, doubleBooked, readEnquiry, slotText, toCsv, toIcs, waNumber } from './enquiries.mjs';
 
     const KEY = 'bbm-enquiries';
     const $ = (id) => document.getElementById(id);
@@ -92,7 +95,9 @@
     const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
     const REPLIES = {
       'First reply': (n) => `Good day ${n}, this is BBM Legal. Thank you for your message. When would suit you for a first conversation?`,
-      'Confirm a meeting': (n) => `Good day ${n}, this is BBM Legal. We would like to confirm your consultation. Please reply with a day and time that suits you, and bring your ID.`,
+      'Confirm the time': (n, e) => `Good day ${n}, this is BBM Legal. Your consultation is confirmed for ${slotText(e.slot)}${e.how ? `, by ${e.how.toLowerCase().replace('whatsapp', 'WhatsApp').replace('in person', 'meeting in person')}` : ''}. Please have your ID and marriage certificate ready.`,
+      'Offer another time': (n) => `Good day ${n}, this is BBM Legal. Sorry, the time you asked for is taken. Please reply with another day and time that suits you.`,
+      'Remind about the consultation': (n, e) => `Good day ${n}, this is BBM Legal. A reminder of your consultation on ${slotText(e.slot)}. Please reply if you need to change it.`,
       'Ask for documents': (n) => `Good day ${n}, this is BBM Legal. Please send us what you have of these: your ID, marriage certificate, antenuptial contract, children's birth certificates and proof of income.`,
       'Follow up': (n) => `Good day ${n}, this is BBM Legal. We are following up on your enquiry. Do you still need our help?`,
     };
@@ -120,16 +125,28 @@
         make('p', { textContent: [e.topic, e.ref, `received ${e.received}`].filter(Boolean).join(' · ') }));
       if (clash.length) el.append(make('p', { className: 'warn', textContent: `Possible conflict with ${clash.map((c) => c.name).join(', ')}. Check before replying.` }));
       if (e.safe && e.safe !== 'WhatsApp or phone') el.append(make('p', { className: 'warn', textContent: e.safe === 'I will contact you' ? 'Do not contact. They will contact you.' : `Contact by ${e.safe.replace('only', '').trim()} only.` }));
+      if (e.slot) {
+        const taken = doubleBooked(e, all);
+        el.append(make('p', { className: 'slot', textContent: `${e.status === 'Consultation booked' ? 'Booked' : 'Wants'} ${slotText(e.slot)}${e.how ? ` (${e.how})` : ''}` }));
+        if (taken.length) el.append(make('p', { className: 'warn', textContent: `Time already booked for ${taken.map((c) => c.name).join(', ')}.` }));
+      }
       if (e.time) el.append(make('p', { textContent: `Best time: ${e.time}` }));
       if (e.note) el.append(make('p', { textContent: e.note }));
-      el.append(make('label', {}, 'Stage', status), make('label', { className: isDue(e) ? 'due' : '' }, isDue(e) ? 'Follow up now' : 'Follow up on', follow));
+      el.append(make('label', {}, 'Stage', status), make('label', {}, 'Consultation', make('input', { type: 'datetime-local', value: (e.slot ?? '').replace(' ', 'T'), onchange: (ev) => { e.slot = ev.target.value.replace('T', ' '); keep(); draw(); } })), make('label', { className: isDue(e) ? 'due' : '' }, isDue(e) ? 'Follow up now' : 'Follow up on', follow));
       const acts = make('div', { className: 'acts' });
       if (use.whatsapp && to) {
-        const pick = make('select', {}, ...Object.keys(REPLIES).map((r) => make('option', { textContent: r })));
+        const pick = make('select', {}, ...Object.keys(REPLIES).filter((r) => e.slot || !/^(Confirm|Remind)/.test(r)).map((r) => make('option', { textContent: r })));
         pick.setAttribute('aria-label', `Message for ${e.name}`);
-        acts.append(pick, make('button', { type: 'button', className: 'main', textContent: 'Open WhatsApp', onclick: () => open(`https://wa.me/${to}?text=${encodeURIComponent(REPLIES[pick.value](e.name.split(' ')[0]))}`, '_blank', 'noopener') }));
+        if (e.slot) pick.value = e.status === 'Consultation booked' ? 'Remind about the consultation' : doubleBooked(e, all).length ? 'Offer another time' : 'Confirm the time';
+        acts.append(pick, make('button', { type: 'button', className: 'main', textContent: 'Open WhatsApp', onclick: () => {
+          const reply = pick.value;
+          if (reply === 'Confirm the time' && doubleBooked(e, all).length && !confirm('That time is already booked for someone else. Confirm it anyway?')) return;
+          open(`https://wa.me/${to}?text=${encodeURIComponent(REPLIES[reply](e.name.split(' ')[0], e))}`, '_blank', 'noopener');
+          if (reply === 'Confirm the time') { e.status = 'Consultation booked'; keep(); draw(); }
+        } }));
       }
       if (use.call && to) acts.append(make('a', { className: 'do', href: `tel:+${to}`, textContent: 'Call' }));
+      if (e.slot) acts.append(make('button', { type: 'button', textContent: 'Add to calendar', onclick: () => download(`consultation-${e.slot.replace(/[ :]/g, '-')}.ics`, 'text/calendar', toIcs(e)) }));
       if (!to) acts.append(make('p', { className: 'warn', textContent: `Check the number: ${e.phone}` }));
       acts.append(make('button', { type: 'button', textContent: 'Delete', onclick: () => { if (confirm(`Delete ${e.name}? This cannot be undone.`)) { all = all.filter((o) => o !== e); keep(); draw(); } } }));
       el.append(acts);
@@ -140,19 +157,21 @@
       const q = $('find').value.toLowerCase().trim();
       const shown = all.filter((e) => !q || [e.name, e.phone, e.topic, e.ref, e.note, e.other].join(' ').toLowerCase().includes(q));
       $('board').replaceChildren(...STATUSES.map((s) => {
-        const list = shown.filter((e) => e.status === s).sort((a, b) => (a.follow || '9') < (b.follow || '9') ? -1 : 1);
+        const list = shown.filter((e) => e.status === s).sort((a, b) => (a.slot || a.follow || '9') < (b.slot || b.follow || '9') ? -1 : 1);
         return make('section', { className: 'col' }, make('h3', { textContent: `${s} (${list.length})` }), ...list.map(card));
       }));
       const due = all.filter(isDue).length;
-      $('count').textContent = `${all.length} ${all.length === 1 ? 'enquiry' : 'enquiries'}${due ? `, ${due} to follow up now` : ''}`;
+      const now = all.filter((e) => e.status === 'Consultation booked' && e.slot?.startsWith(today())).length;
+      $('count').textContent = `${all.length} ${all.length === 1 ? 'enquiry' : 'enquiries'}${due ? `, ${due} to follow up now` : ''}${now ? `, ${now} ${now === 1 ? 'consultation' : 'consultations'} today` : ''}`;
     }
 
     $('paste').addEventListener('input', (ev) => {
-      for (const [key, value] of Object.entries(readEnquiry(ev.target.value))) if (value) form.elements[key].value = value;
+      for (const [key, value] of Object.entries(readEnquiry(ev.target.value))) if (value) form.elements[key].value = key === 'slot' ? value.replace(' ', 'T') : value;
     });
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const e = { id: crypto.randomUUID(), received: today(), status: 'New', ...Object.fromEntries(new FormData(form)) };
+      e.slot = e.slot.replace('T', ' ');
       if (e.ref && all.some((o) => o.ref === e.ref)) { $('said').textContent = `${e.ref} is already on the desk.`; return; }
       all.push(e);
       if (keep()) { form.reset(); form.elements.ref.value = ''; $('said').textContent = `${e.name} added.`; }
