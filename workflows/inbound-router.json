@@ -18,7 +18,7 @@
       },
       "credentials": {
         "whatsAppTriggerApi": {
-          "name": "BBCM WhatsApp App"
+          "name": "BBM WhatsApp App"
         }
       }
     },
@@ -39,7 +39,7 @@
           "__rl": true,
           "mode": "list",
           "value": "",
-          "cachedResultName": "BBCM Register"
+          "cachedResultName": "BBM Register"
         },
         "sheetName": {
           "__rl": true,
@@ -50,7 +50,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "name": "BBCM Google"
+          "name": "BBM Google"
         }
       },
       "executeOnce": true,
@@ -73,7 +73,7 @@
           "__rl": true,
           "mode": "list",
           "value": "",
-          "cachedResultName": "BBCM Register"
+          "cachedResultName": "BBM Register"
         },
         "sheetName": {
           "__rl": true,
@@ -84,7 +84,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "name": "BBCM Google"
+          "name": "BBM Google"
         }
       },
       "executeOnce": true,
@@ -229,7 +229,7 @@
           "__rl": true,
           "mode": "list",
           "value": "",
-          "cachedResultName": "BBCM Register"
+          "cachedResultName": "BBM Register"
         },
         "sheetName": {
           "__rl": true,
@@ -251,7 +251,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "name": "BBCM Google"
+          "name": "BBM Google"
         }
       }
     },
@@ -276,7 +276,7 @@
       },
       "credentials": {
         "httpHeaderAuth": {
-          "name": "BBCM WhatsApp"
+          "name": "BBM WhatsApp"
         }
       }
     },
@@ -297,7 +297,7 @@
           "__rl": true,
           "mode": "list",
           "value": "",
-          "cachedResultName": "BBCM Register"
+          "cachedResultName": "BBM Register"
         },
         "sheetName": {
           "__rl": true,
@@ -320,7 +320,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "name": "BBCM Google"
+          "name": "BBM Google"
         }
       }
     },

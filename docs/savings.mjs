@@ -1,5 +1,5 @@
 /**
- * Savings and payback maths for the BBCM Agents calculator (docs/index.html).
+ * Savings and payback maths for the BBM Agents calculator (docs/index.html).
  * Pure functions, no dependencies — the page and the tests import the same file.
  */
 

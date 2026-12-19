@@ -1,7 +1,7 @@
 {
-  "name": "bbcm-agents",
+  "name": "bbm-agents",
   "version": "1.0.0",
-  "description": "BBCM Agents — WhatsApp AI assistants for small South African law firms, built on n8n",
+  "description": "BBM Agents — WhatsApp AI assistants for small South African law firms, built on n8n",
   "private": true,
   "type": "module",
   "engines": {

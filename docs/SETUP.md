@@ -1,6 +1,6 @@
-# BBCM Agents — Setup guide
+# BBM Agents — Setup guide
 
-For the person installing BBCM Agents for a firm. Allow **2–3 weeks**, most of it waiting for
+For the person installing BBM Agents for a firm. Allow **2–3 weeks**, most of it waiting for
 Meta to verify the business. Every account is opened **in the firm's name** and the firm pays
 the providers directly; you are paid once for the setup.
 
@@ -31,6 +31,9 @@ One hour with the firm. Settle:
 - [ ] **WhatsApp number.** A number moved onto the WhatsApp Business Platform **can no longer be
   used in the ordinary WhatsApp Business app**. Use a new number, or move the existing one
   knowing the staff will lose the app on it.
+- [ ] **The website's WhatsApp button** opens 083 762 7112 in the ordinary app. Use the
+  [enquiry desk](https://chedevs1111.github.io/bbcm-agents/enquiries.html) until the agents are live. If the
+  agents get a different number, change it on the website too (search for `27837627112`).
 - [ ] **Which messages may send without approval** from day one. Recommended: none for the first
   week of each agent.
 - [ ] **Hourly rate and staff costs** — put them into the [savings calculator](https://chedevs1111.github.io/bbcm-agents/).
@@ -70,7 +73,7 @@ and keep the same name and number of `{{n}}` variables.
 
 ## 3. The register (Google Sheet)
 
-1. Create a Google Sheet named **BBCM Register** in the firm's Google account.
+1. Create a Google Sheet named **BBM Register** in the firm's Google account.
 2. Import each file in [`register/`](../register) as its own tab, named exactly as the file:
    **Matters, Enquiries, Deadlines, Time, Invoices, Approvals, Log, Settings**
    (*File → Import → Upload → Insert new sheet(s)*, then rename the tab). Do not rename columns.
@@ -114,7 +117,7 @@ npm install
 Point every Google Sheets step (63 of them) at the firm's register by building with its Sheet ID:
 
 ```bash
-BBCM_SHEET_ID=paste-the-sheet-id-here npm run build
+BBM_SHEET_ID=paste-the-sheet-id-here npm run build
 ```
 
 Then check everything:
@@ -141,12 +144,12 @@ workflows refer to them by name:
 
 | Name | n8n credential type | What to enter |
 |---|---|---|
-| **BBCM Google** | Google Sheets OAuth2 API | Sign in with the firm's Google account |
-| **BBCM Google** | Google Calendar OAuth2 API | Same account (same name, different type) |
-| **BBCM Google** | Google Drive OAuth2 API | Same account |
-| **BBCM WhatsApp** | Header Auth | Name `Authorization`, Value `Bearer <permanent token>` |
-| **BBCM WhatsApp App** | WhatsApp OAuth API | Client ID = Meta **app ID**, Client Secret = **app secret** (used only by the Inbound router's trigger) |
-| **BBCM Anthropic** | Header Auth | Name `x-api-key`, Value `<Anthropic API key>` |
+| **BBM Google** | Google Sheets OAuth2 API | Sign in with the firm's Google account |
+| **BBM Google** | Google Calendar OAuth2 API | Same account (same name, different type) |
+| **BBM Google** | Google Drive OAuth2 API | Same account |
+| **BBM WhatsApp** | Header Auth | Name `Authorization`, Value `Bearer <permanent token>` |
+| **BBM WhatsApp App** | WhatsApp OAuth API | Client ID = Meta **app ID**, Client Secret = **app secret** (used only by the Inbound router's trigger) |
+| **BBM Anthropic** | Header Auth | Name `x-api-key`, Value `<Anthropic API key>` |
 
 ## 6. Import the workflows
 

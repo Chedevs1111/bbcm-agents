@@ -1,10 +1,11 @@
-# BBCM Agents
+# BBM Agents
 
 **WhatsApp assistants that take the day-to-day admin off a small South African law firm —
 and never send anything a person did not approve.**
 
 **[See the agents and how they work →](https://chedevs1111.github.io/bbcm-agents/agents.html)** ·
-**[Open the savings calculator →](https://chedevs1111.github.io/bbcm-agents/)**
+**[Open the savings calculator →](https://chedevs1111.github.io/bbcm-agents/)** ·
+**[Open the enquiry desk →](https://chedevs1111.github.io/bbcm-agents/enquiries.html)**
 
 ---
 
@@ -75,6 +76,14 @@ Every account is opened in the firm's name, so there is no lock-in to the instal
 **The agents run only once the firm's own accounts are set up** — this repository is the
 install-ready package, not a hosted service.
 
+## The enquiry desk
+
+A simple client tracker the firm can use today, before any accounts are set up. The
+[BBM Legal website](https://chedevs1111.github.io/bbcm-website/) opens WhatsApp with the client's
+details filled in; staff paste that message into the desk, which sorts it into a card with a
+follow-up date, a conflict check and ready-made replies. It is kept only in that browser and
+exports to the **Enquiries** tab of the register.
+
 ## What's in this repository
 
 ```
@@ -85,6 +94,7 @@ src/deadlines.mjs     SA court-day, calendar-day and prescription maths
 scripts/              the workflow builders and the n8n validator
 docs/SETUP.md         install, test, go-live and handover guide
 docs/index.html       the savings calculator
+docs/enquiries.html   the enquiry desk (docs/enquiries.mjs holds its tested logic)
 test/                 automated tests
 ```
 
@@ -115,7 +125,7 @@ npm run check:n8n
 ```
 
 ```bash
-BBCM_SHEET_ID=the-firms-sheet-id npm run build
+BBM_SHEET_ID=the-firms-sheet-id npm run build
 ```
 
 Then import `workflows/*.json` into the firm's n8n in the order given in SETUP.md.

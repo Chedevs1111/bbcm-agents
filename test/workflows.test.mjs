@@ -131,13 +131,13 @@ test('no workflow deletes or moves a diary entry', () => {
     }
   }
 });
-test('building with BBCM_SHEET_ID points every Sheets node at the firm register', async () => {
+test('building with BBM_SHEET_ID points every Sheets node at the firm register', async () => {
   const { sheets } = await import('../scripts/lib/n8n.mjs');
-  process.env.BBCM_SHEET_ID = '1AbCdEfGhIjK';
+  process.env.BBM_SHEET_ID = '1AbCdEfGhIjK';
   try {
     assert.deepEqual(sheets('Read log', 'read', 'Log').parameters.documentId, { __rl: true, mode: 'id', value: '1AbCdEfGhIjK' });
   } finally {
-    delete process.env.BBCM_SHEET_ID;
+    delete process.env.BBM_SHEET_ID;
   }
   assert.equal(sheets('Read log', 'read', 'Log').parameters.documentId.mode, 'list', 'committed JSON stays firm-neutral');
 });

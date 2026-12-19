@@ -1,4 +1,4 @@
-# BBCM Agents — Design
+# BBM Agents — Design
 
 **Date:** 2026-10-16
 **Status:** Draft for review
@@ -8,7 +8,7 @@
 
 A team of AI assistants ("agents") that takes the day-to-day admin off a small law firm,
 working where the firm already works: **WhatsApp**. It is a different product from
-BBCM Summons (a divorce document generator) under the same family name.
+BBM Summons (a divorce document generator) under the same family name.
 
 Success means the firm's attorney spends less time on reception, chasing, diary and
 billing admin, loses fewer enquiries and fewer billable hours, misses no deadlines — and
@@ -29,7 +29,7 @@ never has an AI say or send something on the firm's behalf that a person did not
 
 ### Assumptions (to confirm in the discovery call)
 
-- Product name "BBCM Agents".
+- Product name "BBM Agents".
 - The firm uses, or will adopt, Google Workspace (Microsoft 365 is a variant — §13).
 - One firm per installation; every account is opened in the firm's name.
 
@@ -251,7 +251,7 @@ recovered in 1.3 months; R15,000 in under one month.)
 
 ## 14. Open questions for discovery
 
-1. Product name — "BBCM Agents"?
+1. Product name — "BBM Agents"?
 2. Google Workspace or Microsoft 365?
 3. Accounting package, if any?
 4. New WhatsApp number, or move the existing one (§8)?

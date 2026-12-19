@@ -78,7 +78,7 @@ export function build() {
         returnAll: true,
         options: {},
       },
-      { googleCalendarOAuth2Api: { name: 'BBCM Google' } },
+      { googleCalendarOAuth2Api: { name: 'BBM Google' } },
     ),
   );
 
@@ -112,7 +112,7 @@ export function build() {
         end: `={{ ${plan}.booking.end }}`,
         additionalFields: { summary: `=Consultation — {{ ${plan}.recipientName }}`, description: `={{ ${plan}.summary }}` },
       },
-      { googleCalendarOAuth2Api: { name: 'BBCM Google' } },
+      { googleCalendarOAuth2Api: { name: 'BBM Google' } },
     ),
     gate('Needs approval?', `${plan}.conflict || ${plan}.wantsAdvice || ${plan}.asksFees`),
     gate('Auto-send on?', `${setting('Auto-send booking confirmations')} === 'Yes'`),

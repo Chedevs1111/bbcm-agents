@@ -14,10 +14,10 @@ export const GRAPH_API_VERSION = 'v24.0'; // check the current Graph API version
 
 /** Credentials are referenced by name only; the installer creates them in n8n. */
 export const CRED = {
-  google: 'BBCM Google',
-  whatsapp: 'BBCM WhatsApp', // HTTP Header Auth: Authorization: Bearer <token>
-  whatsappApp: 'BBCM WhatsApp App', // Meta app ID + secret, for the inbound trigger
-  anthropic: 'BBCM Anthropic', // HTTP Header Auth: x-api-key: <key>
+  google: 'BBM Google',
+  whatsapp: 'BBM WhatsApp', // HTTP Header Auth: Authorization: Bearer <token>
+  whatsappApp: 'BBM WhatsApp App', // Meta app ID + secret, for the inbound trigger
+  anthropic: 'BBM Anthropic', // HTTP Header Auth: x-api-key: <key>
 };
 
 const base = (name, typeVersion) => ({ type: `n8n-nodes-base.${name}`, typeVersion });
@@ -97,11 +97,11 @@ export function workflow(name, nodes, links) {
 
 // ---- Shared nodes -------------------------------------------------------------------
 
-/** Build with BBCM_SHEET_ID=<the firm's Sheet ID> and every Sheets node points at it. */
+/** Build with BBM_SHEET_ID=<the firm's Sheet ID> and every Sheets node points at it. */
 const register = (tab) => ({
-  documentId: process.env.BBCM_SHEET_ID
-    ? { __rl: true, mode: 'id', value: process.env.BBCM_SHEET_ID }
-    : { __rl: true, mode: 'list', value: '', cachedResultName: 'BBCM Register' },
+  documentId: process.env.BBM_SHEET_ID
+    ? { __rl: true, mode: 'id', value: process.env.BBM_SHEET_ID }
+    : { __rl: true, mode: 'list', value: '', cachedResultName: 'BBM Register' },
   sheetName: { __rl: true, mode: 'name', value: tab },
 });
 

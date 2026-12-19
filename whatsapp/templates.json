@@ -86,7 +86,7 @@
     "components": [
       {
         "type": "BODY",
-        "text": "BBCM Agents alert: {{1}} could not finish at step {{2}}. Nothing was sent to anyone. Reason: {{3}}. Please check the register.",
+        "text": "BBM Agents alert: {{1}} could not finish at step {{2}}. Nothing was sent to anyone. Reason: {{3}}. Please check the register.",
         "example": { "body_text": [["Billing", "Draft fee note", "Google Sheets did not respond"]] }
       }
     ]

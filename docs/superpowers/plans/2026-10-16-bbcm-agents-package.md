@@ -1,8 +1,8 @@
-# BBCM Agents Package Implementation Plan
+# BBM Agents Package Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A shareable, install-ready BBCM Agents package — n8n workflows for the five agents plus the approval loop, the Google Sheets register, the WhatsApp templates, the SA deadline maths, a savings calculator and the setup guide — verified and published on GitHub.
+**Goal:** A shareable, install-ready BBM Agents package — n8n workflows for the five agents plus the approval loop, the Google Sheets register, the WhatsApp templates, the SA deadline maths, a savings calculator and the setup guide — verified and published on GitHub.
 
 **Architecture:** Workflows are *generated* by small Node builder scripts (`scripts/`) into import-ready `workflows/*.json`, so the deadline code that is unit-tested is byte-for-byte the code inside the n8n Code node. Every generated node is checked against the real n8n node definitions (`n8n-nodes-base@2.43.5`). WhatsApp and Claude are called with n8n's HTTP Request node against their documented APIs; Google uses n8n's native nodes.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Node ≥ 22; zero runtime dependencies; the only devDependency is `n8n-nodes-base@2.43.5` (exact).
-- No secrets, account IDs, phone numbers or real client data in the repo. Credentials are referenced **by name only**: `BBCM Google` (Google OAuth), `BBCM WhatsApp` (HTTP Header Auth, `Authorization: Bearer …`), `BBCM Anthropic` (HTTP Header Auth, `x-api-key`).
+- No secrets, account IDs, phone numbers or real client data in the repo. Credentials are referenced **by name only**: `BBM Google` (Google OAuth), `BBM WhatsApp` (HTTP Header Auth, `Authorization: Bearer …`), `BBM Anthropic` (HTTP Header Auth, `x-api-key`).
 - Claude: `POST https://api.anthropic.com/v1/messages`, header `anthropic-version: 2023-06-01`, model `claude-sonnet-5-5`, defined once in `scripts/lib/n8n.mjs`.
 - WhatsApp: `POST https://graph.facebook.com/{GRAPH_API_VERSION}/{{PHONE_NUMBER_ID}}/messages`; `GRAPH_API_VERSION = 'v24.0'` defined once; SETUP.md tells the installer to check the current version.
 - Timezone `Africa/Johannesburg` in every workflow's settings.
@@ -164,9 +164,9 @@ assert.doesNotMatch(readFileSync('src/deadlines.mjs', 'utf8'), /^import /m);
   - `node(name: string, t: {type, typeVersion}, parameters: object): Node` — auto-positions; `credentials` entries carry `{ name }` only.
   - `connect(...names: string[]): Connections` (linear chain), `branch(from: string, outputIndex: number, to: string)`.
   - `workflow(name: string, nodes: Node[], connections: Connections): Workflow` — sets `settings.timezone = 'Africa/Johannesburg'`, `settings.executionOrder = 'v1'`, `active: false`.
-  - `claude(name: string, system: string, userExpr: string): Node` — HTTP Request to Anthropic per Global Constraints, credential `BBCM Anthropic`, `max_tokens` 1024.
-  - `waTemplate(name: string, template: string, toExpr: string, paramsExpr: string, buttonPayloadsExpr?: string): Node` and `waText(name, toExpr, textExpr): Node` — HTTP Request to the Graph API, credential `BBCM WhatsApp`.
-  - `sheets(name: string, operation: 'append'|'update'|'read', tab: string, fields?: object): Node` — Google Sheets node bound to a document chosen at install (`documentId` left as an n8n resource-locator placeholder), credential `BBCM Google`.
+  - `claude(name: string, system: string, userExpr: string): Node` — HTTP Request to Anthropic per Global Constraints, credential `BBM Anthropic`, `max_tokens` 1024.
+  - `waTemplate(name: string, template: string, toExpr: string, paramsExpr: string, buttonPayloadsExpr?: string): Node` and `waText(name, toExpr, textExpr): Node` — HTTP Request to the Graph API, credential `BBM WhatsApp`.
+  - `sheets(name: string, operation: 'append'|'update'|'read', tab: string, fields?: object): Node` — Google Sheets node bound to a document chosen at install (`documentId` left as an n8n resource-locator placeholder), credential `BBM Google`.
 - `scripts/build-workflows.mjs`: imports every `scripts/workflows/*.mjs`, calls `build()`, writes `workflows/<kebab-name>.json` (2-space JSON).
 - `scripts/check-n8n.mjs [--list <names…>]`: loads every node listed in `node_modules/n8n-nodes-base/package.json` → `n8n.nodes` (skip those that fail to load); maps `name → versions → top-level property names`. With `--list`, prints the latest version of each named node. Otherwise it validates each `workflows/*.json`: the type exists, the `typeVersion` is supported, and every top-level parameter key is a property of that version. Exits non-zero listing every problem.
 
@@ -305,7 +305,7 @@ assert.doesNotMatch(readFileSync('src/deadlines.mjs', 'utf8'), /^import /m);
   - **The page:** one form whose inputs are pre-filled with `DEFAULTS`, plus a results panel that recomputes on input.
   - **Results:** monthly value, running costs, net, and payback ("does not pay back" when `null`). R amounts are formatted by hand as `R17 345`, not with `toLocaleString`.
   - **Footer:** the pitch line and a note that these figures are estimates.
-  - **Look:** navy and gold, matching BBCM.
+  - **Look:** navy and gold, matching BBM.
 - [ ] **Step 4: Run** — pass; open `docs/index.html` in the browser and confirm the defaults show `R17 345` and `1.3 months`. **Step 5: Stage.**
 
 ---
@@ -328,7 +328,7 @@ assert.doesNotMatch(readFileSync('src/deadlines.mjs', 'utf8'), /^import /m);
 - [ ] **Step 1:** Write `docs/SETUP.md` and `README.md`.
 - [ ] **Step 2: Verify** `npm test && npm run check:n8n` — all pass. Record the counts.
 - [ ] **Step 3: Leak scan** `git grep -nE "sk-ant-|EAA[A-Za-z0-9]{10}|\+27[0-9]{9}|@gmail\.com"` → no matches.
-- [ ] **Step 4: Commit** (user-requested publish): `git add -A && git commit -m "BBCM Agents — install-ready package"`.
+- [ ] **Step 4: Commit** (user-requested publish): `git add -A && git commit -m "BBM Agents — install-ready package"`.
 - [ ] **Step 5: Publish:** `gh repo create Chedevs1111/bbcm-agents --public --source . --push`, then enable Pages from `main` `/docs` with `gh api -X POST repos/Chedevs1111/bbcm-agents/pages -f 'source[branch]=main' -f 'source[path]=/docs'`.
 - [ ] **Step 6: Confirm** the repo shows the README and the Pages URL `https://chedevs1111.github.io/bbcm-agents/` serves the calculator (allow up to a few minutes for Pages to build).
 - [ ] **Step 7: Open** both URLs in the user's browser (`open <url>`).

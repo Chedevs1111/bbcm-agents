@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>BBM Agents — Enquiry desk</title>
+  <meta name="description" content="Keep track of WhatsApp enquiries from the BBM Legal website.">
+  <style>
+    :root { --navy: #0f1f3d; --navy-2: #1b2f57; --gold: #c9a227; --gold-soft: #f3e7bf; --paper: #f7f5ef; --card: #fff; --ink: #1d2433; --muted: #5d6677; --line: #e3ddcc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    header { background: var(--navy); color: #fff; border-bottom: 4px solid var(--gold); padding: 40px 16px 32px; }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
+    .top a { color: var(--gold-soft); font-size: 14px; margin-left: 16px; }
+    .brand { color: var(--gold); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; font-weight: 700; }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; margin: 0; }
+    h1 { font-size: clamp(28px, 5vw, 42px); margin: 8px 0; }
+    header p { margin: 0; color: #cfd6e4; max-width: 680px; }
+    main { padding: 28px 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+    h2 { font-size: 22px; color: var(--navy); }
+    .hint { color: var(--muted); font-size: 14px; margin: 2px 0 14px; }
+    #add { display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px; }
+    label { display: block; font-size: 14px; font-weight: 600; color: var(--navy); }
+    input, select, textarea { width: 100%; font: inherit; font-weight: 400; margin-top: 4px; padding: 9px 10px; border: 1px solid #cfc8b4; border-radius: 6px; background: #fffdf7; color: var(--ink); }
+    textarea { min-height: 190px; resize: vertical; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+    button, .do { display: inline-flex; align-items: center; min-height: 40px; font: inherit; font-size: 14px; font-weight: 600; padding: 6px 14px; border: 1px solid var(--navy); border-radius: 8px; background: #fff; color: var(--navy); text-decoration: none; cursor: pointer; transition: background .2s, color .2s; }
+    button:hover, .do:hover { background: var(--gold-soft); }
+    .main { background: var(--navy); color: #fff; } .main:hover { background: var(--navy-2); color: #fff; }
+    .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 28px 0 14px; }
+    .bar h2 { margin-right: auto; } .bar input { width: 220px; margin: 0; }
+    .due { font-weight: 700; color: #7a1f14; }
+    #board { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 14px; overflow-x: auto; align-items: start; padding-bottom: 12px; }
+    .col { background: #efebdf; border-radius: 10px; padding: 12px; min-height: 120px; }
+    .col h3 { font-size: 17px; color: var(--navy); margin: 0 0 10px; }
+    .item { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 10px; animation: in .35s ease-out; }
+    .item b { display: block; font-size: 16px; overflow-wrap: anywhere; } .item p { margin: 4px 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+    .item .warn { color: #7a1f14; font-weight: 600; } .item select, .item input { font-size: 14px; padding: 6px 8px; }
+    .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .note { color: var(--muted); font-size: 14px; max-width: 820px; }
+    @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    @media (max-width: 820px) { #add, .fields { grid-template-columns: minmax(0, 1fr); } #board { grid-template-columns: minmax(0, 1fr); } .top a { margin: 0 16px 0 0; } .bar input { width: 100%; } }
+  </style>
+</head>
+<body>
+  <header><div class="wrap">
+    <div class="top"><div class="brand">BBM Agents</div><div><a href="agents.html">The agents</a><a href="./">Savings calculator</a><a href="https://chedevs1111.github.io/bbcm-website/">BBM Legal website</a></div></div>
+    <h1>Enquiry desk</h1>
+    <p>Keep every WhatsApp enquiry from the website in one place: who to answer, when to follow up, and where each person stands.</p>
+  </div></header>
+
+  <main><div class="wrap">
+    <form class="card" id="add" autocomplete="off">
+      <div><h2>Paste the message</h2><p class="hint">Copy the enquiry from WhatsApp. The details fill themselves in.</p>
+        <label>Message<textarea id="paste"></textarea></label></div>
+      <div><h2>Check the details</h2><p class="hint">For people who did not use the website, type them in.</p>
+        <div class="fields">
+          <label>Name<input name="name" required maxlength="80"></label>
+          <label>Phone<input name="phone" type="tel" required maxlength="20"></label>
+          <label>Help needed<input name="topic" maxlength="80"></label>
+          <label>Other party's name, for a conflict check<input name="other" maxlength="80"></label>
+          <label>Best time to call<input name="time" maxlength="40"></label>
+          <label>Safest way to reach them<select name="safe"><option>WhatsApp or phone</option><option>WhatsApp only</option><option>Phone call only</option><option>I will contact you</option></select></label>
+          <label>Follow up on<input name="follow" type="date"></label>
+          <label>Note<input name="note" maxlength="300"></label>
+        </div>
+        <input type="hidden" name="ref">
+        <p><button class="main">Add enquiry</button> <span id="said" role="status"></span></p></div>
+    </form>
+
+    <div class="bar"><h2 id="count"></h2>
+      <input id="find" type="search" placeholder="Search" aria-label="Search enquiries">
+      <button type="button" id="csv">Export for the register</button>
+      <button type="button" id="save">Back up</button>
+      <button type="button" id="load">Restore</button><input id="file" type="file" accept="application/json" hidden></div>
+    <div id="board"></div>
+    <p class="note">Enquiries are kept only in this browser, on this device. They are not uploaded or shared, and they are not encrypted. Use a device with a passcode that only the firm uses, back up often, and delete people you no longer need to keep. Clearing the browser's data deletes everything here. The conflict check only compares exact names on this desk, so it does not replace the firm's own check.</p>
+  </div></main>
+
+  <script type="module">
+    import { STATUSES, canUse, conflicts, readEnquiry, toCsv, waNumber } from './enquiries.mjs';
+
+    const KEY = 'bbm-enquiries';
+    const $ = (id) => document.getElementById(id);
+    const form = $('add');
+    const pad = (n) => String(n).padStart(2, '0');
+    const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+    const REPLIES = {
+      'First reply': (n) => `Good day ${n}, this is BBM Legal. Thank you for your message. When would suit you for a first conversation?`,
+      'Confirm a meeting': (n) => `Good day ${n}, this is BBM Legal. We would like to confirm your consultation. Please reply with a day and time that suits you, and bring your ID.`,
+      'Ask for documents': (n) => `Good day ${n}, this is BBM Legal. Please send us what you have of these: your ID, marriage certificate, antenuptial contract, children's birth certificates and proof of income.`,
+      'Follow up': (n) => `Good day ${n}, this is BBM Legal. We are following up on your enquiry. Do you still need our help?`,
+    };
+
+    let all = [];
+    let readable = true;
+    try { all = JSON.parse(localStorage.getItem(KEY)) ?? []; } catch { readable = false; $('said').textContent = 'The saved enquiries could not be read. Nothing has been changed. Restore a backup to continue.'; }
+    const keep = () => {
+      if (!readable) return false;
+      try { localStorage.setItem(KEY, JSON.stringify(all)); return true; }
+      catch { $('said').textContent = 'This browser could not save the change. Back up now so it is not lost.'; return false; }
+    };
+
+    const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids); return el; };
+    const isDue = (e) => e.follow && e.follow <= today() && !['Client', 'Closed'].includes(e.status);
+
+    function card(e) {
+      const use = canUse(e.safe), to = waNumber(e.phone), clash = conflicts(e, all);
+      const change = (key) => (ev) => { e[key] = ev.target.value; keep(); draw(); };
+      const status = make('select', { onchange: change('status') }, ...STATUSES.map((s) => make('option', { textContent: s, selected: s === e.status })));
+      status.setAttribute('aria-label', `Stage for ${e.name}`);
+      const follow = make('input', { type: 'date', value: e.follow ?? '', onchange: change('follow') });
+      const el = make('article', { className: 'item' },
+        make('b', { textContent: e.name }),
+        make('p', { textContent: [e.topic, e.ref, `received ${e.received}`].filter(Boolean).join(' · ') }));
+      if (clash.length) el.append(make('p', { className: 'warn', textContent: `Possible conflict with ${clash.map((c) => c.name).join(', ')}. Check before replying.` }));
+      if (e.safe && e.safe !== 'WhatsApp or phone') el.append(make('p', { className: 'warn', textContent: e.safe === 'I will contact you' ? 'Do not contact. They will contact you.' : `Contact by ${e.safe.replace('only', '').trim()} only.` }));
+      if (e.time) el.append(make('p', { textContent: `Best time: ${e.time}` }));
+      if (e.note) el.append(make('p', { textContent: e.note }));
+      el.append(make('label', {}, 'Stage', status), make('label', { className: isDue(e) ? 'due' : '' }, isDue(e) ? 'Follow up now' : 'Follow up on', follow));
+      const acts = make('div', { className: 'acts' });
+      if (use.whatsapp && to) {
+        const pick = make('select', {}, ...Object.keys(REPLIES).map((r) => make('option', { textContent: r })));
+        pick.setAttribute('aria-label', `Message for ${e.name}`);
+        acts.append(pick, make('button', { type: 'button', className: 'main', textContent: 'Open WhatsApp', onclick: () => open(`https://wa.me/${to}?text=${encodeURIComponent(REPLIES[pick.value](e.name.split(' ')[0]))}`, '_blank', 'noopener') }));
+      }
+      if (use.call && to) acts.append(make('a', { className: 'do', href: `tel:+${to}`, textContent: 'Call' }));
+      if (!to) acts.append(make('p', { className: 'warn', textContent: `Check the number: ${e.phone}` }));
+      acts.append(make('button', { type: 'button', textContent: 'Delete', onclick: () => { if (confirm(`Delete ${e.name}? This cannot be undone.`)) { all = all.filter((o) => o !== e); keep(); draw(); } } }));
+      el.append(acts);
+      return el;
+    }
+
+    function draw() {
+      const q = $('find').value.toLowerCase().trim();
+      const shown = all.filter((e) => !q || [e.name, e.phone, e.topic, e.ref, e.note, e.other].join(' ').toLowerCase().includes(q));
+      $('board').replaceChildren(...STATUSES.map((s) => {
+        const list = shown.filter((e) => e.status === s).sort((a, b) => (a.follow || '9') < (b.follow || '9') ? -1 : 1);
+        return make('section', { className: 'col' }, make('h3', { textContent: `${s} (${list.length})` }), ...list.map(card));
+      }));
+      const due = all.filter(isDue).length;
+      $('count').textContent = `${all.length} ${all.length === 1 ? 'enquiry' : 'enquiries'}${due ? `, ${due} to follow up now` : ''}`;
+    }
+
+    $('paste').addEventListener('input', (ev) => {
+      for (const [key, value] of Object.entries(readEnquiry(ev.target.value))) if (value) form.elements[key].value = value;
+    });
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const e = { id: crypto.randomUUID(), received: today(), status: 'New', ...Object.fromEntries(new FormData(form)) };
+      if (e.ref && all.some((o) => o.ref === e.ref)) { $('said').textContent = `${e.ref} is already on the desk.`; return; }
+      all.push(e);
+      if (keep()) { form.reset(); form.elements.ref.value = ''; $('said').textContent = `${e.name} added.`; }
+      draw();
+    });
+    $('find').addEventListener('input', draw);
+
+    const download = (name, type, text) => { const a = make('a', { download: name, href: URL.createObjectURL(new Blob([text], { type })) }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+    $('csv').addEventListener('click', () => download(`bbm-enquiries-${today()}.csv`, 'text/csv', toCsv(all)));
+    $('save').addEventListener('click', () => download(`bbm-enquiries-backup-${today()}.json`, 'application/json', JSON.stringify(all, null, 2)));
+    $('load').addEventListener('click', () => $('file').click());
+    $('file').addEventListener('change', async (ev) => {
+      try {
+        const list = JSON.parse(await ev.target.files[0].text());
+        if (!Array.isArray(list) || !list.every((e) => e.id && typeof e.name === 'string' && STATUSES.includes(e.status))) throw new Error();
+        if (!confirm(`Replace the ${all.length} enquiries here with the ${list.length} in this backup?`)) return;
+        all = list; readable = true; keep(); draw();
+      } catch { $('said').textContent = 'That file is not an enquiry desk backup.'; } finally { ev.target.value = ''; }
+    });
+    draw();
+  </script>
+</body>
+</html>

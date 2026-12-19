@@ -79,7 +79,7 @@ export function build() {
           ],
         },
       },
-      { googleCalendarOAuth2Api: { name: 'BBCM Google' } },
+      { googleCalendarOAuth2Api: { name: 'BBM Google' } },
     ),
     sheets(
       'Mark confirmed',
