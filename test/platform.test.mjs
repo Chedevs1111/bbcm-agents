@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
-import { clock, ignoreReason, openSlots, understand } from '../platform/src/agent.mjs';
-import { DOCUMENTS, makeDocument } from '../platform/src/documents.mjs';
+import { clock, ignoreReason, openSlots, understand } from '../docs/platform/agent.mjs';
+import { DOCUMENTS, makeDocument } from '../docs/platform/documents.mjs';
 import { address, buildMail, parseMail } from '../platform/src/mail.mjs';
 import worker, { checkMail, tick } from '../platform/src/worker.mjs';
 
@@ -265,5 +265,7 @@ test('email: addresses and subjects cannot smuggle commands; accents and html ar
 
 test('the platform uses the same desk logic and design as the public pages', () => {
   const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  for (const f of ['app.js', 'app.css']) assert.equal(read(`../platform/public/${f}`), read(`../docs/platform/${f}`), f);
+  assert.equal(read('../docs/platform/deadlines.mjs'), read('../src/deadlines.mjs'));
   for (const f of ['enquiries.mjs', 'glass.css', 'glass.js', 'logo.svg']) assert.equal(read(`../platform/public/${f}`), read(`../docs/${f}`), f);
 });

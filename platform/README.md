@@ -1,4 +1,4 @@
-# BBM Agents platform
+# BBM Agents platform, server version (not installed)
 
 The password-protected part of BBM Agents: enquiries, email, documents, tasks and the daily report, in one place. It is one Cloudflare Worker with one D1 database, separate from everything else on the account.
 
@@ -30,4 +30,4 @@ The first check only notes where the mailbox ends, so old email is never answere
 
 ## Check
 
-`npm test` in the folder above runs the rules against a pretend mail server and an in-memory database. `public/enquiries.mjs`, `glass.css`, `glass.js` and `logo.svg` are copies of the files in `docs/`; a test fails if they differ.
+`npm test` in the folder above runs the rules against a pretend mail server and an in-memory database. The rules and documents are shared with `docs/platform/`. `public/enquiries.mjs`, `glass.css`, `glass.js`, `logo.svg`, `app.js` and `app.css` are copies of the files in `docs/`; a test fails if they differ.

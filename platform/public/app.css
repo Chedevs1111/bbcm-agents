@@ -1,4 +1,4 @@
-.gate main{min-height:100dvh;display:grid;place-items:center;padding:20px}.gate form{width:min(430px,100%);padding:34px!important}.gate img{margin:0 0 26px}.gate h1{font-size:40px}.gate button{width:100%;margin-top:18px;min-height:52px}.gate .warn{margin:14px 0 0;min-height:1.5em}
+.gate main,div.gate{min-height:100dvh;display:grid;place-items:center;padding:20px}.gate form{width:min(430px,100%);padding:34px!important}.gate img{margin:0 0 26px}.gate h1{font-size:40px}.gate label+label{margin-top:14px}.gate button{width:100%;margin-top:18px;min-height:52px}.gate .warn{margin:14px 0 0;min-height:1.5em}
 main:focus{outline:0}#view{padding-bottom:40px}footer{padding:10px 0 40px}
 .head{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:118px 0 24px}.head>div:first-child{margin-right:auto}.head p{margin:8px 0 0;color:var(--soft)}.head input{width:230px;margin:0}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}.grid>*{grid-column:span 6}.grid>.full{grid-column:1/-1}.grid>.a{grid-column:span 7}.grid>.b{grid-column:span 5}

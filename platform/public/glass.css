@@ -26,6 +26,7 @@ section.pane,form.pane,article.pane,div.pane{padding:24px}
 .top img{display:block;height:40px;width:auto}.top>:first-child{margin-right:auto}.top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .top nav a,.top nav button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:none;box-shadow:none;color:#dbe4f5;font:inherit;font-size:15px;font-weight:500;text-decoration:none;cursor:pointer;transition:background .4s var(--e),color .3s}
 .top nav a:hover,.top nav button:hover{background:rgb(255 255 255/.1)}.top nav [aria-current],.top nav [aria-selected=true]{background:rgb(255 255 255/.16);color:var(--gold-hi);box-shadow:inset 0 1px 0 rgb(255 255 255/.35)}
+.top nav .open{background:var(--metal);color:#17120a;font-weight:600}.top nav .open:hover{background:var(--metal);filter:brightness(1.08)}
 .top nav i{font-style:normal;font-size:13px;font-weight:700;min-width:22px;padding:1px 6px;border-radius:99px;background:var(--gold-hi);color:#17120a;text-align:center}
 
 button,.do{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:rgb(255 255 255/.11);box-shadow:inset 0 1px 0 rgb(255 255 255/.32),inset 0 0 0 1px rgb(255 255 255/.14);color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .3s,scale .3s var(--e)}

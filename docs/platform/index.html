@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>BBM Agents platform</title><link rel="icon" href="../logo.svg"><link rel="stylesheet" href="../glass.css"><link rel="stylesheet" href="app.css"></head>
+<body><header class="top pane"><a href="../agents.html"><img src="../logo.svg" alt="BBM Legal" width="103" height="40"></a><nav id="tabs" aria-label="Platform"><a href="../agents.html">Agents</a><a href="../">Savings</a><a href="https://chedevs1111.github.io/bbcm-website/">Website</a></nav></header>
+<main class="wrap" id="view" tabindex="-1"><div class="gate"><form class="pane" id="gate" hidden>
+  <h1 id="title">Sign in</h1><p class="hint" id="hint">The firm's enquiries, email, documents and reports.</p>
+  <input type="text" name="username" value="BBM Legal" autocomplete="username" hidden>
+  <label>Password<input name="password" type="password" autocomplete="current-password" required autofocus></label>
+  <label id="again" hidden>Type it again<input name="again" type="password" autocomplete="new-password"></label>
+  <button class="main">Open the platform</button><p id="wrong" class="warn" role="alert"></p>
+  <details id="erase" hidden><summary>Forgotten password</summary><p class="hint">It cannot be recovered. You can erase what is saved here and start again, then restore a backup whose password you know.</p><button type="button">Erase and start again</button></details>
+</form><noscript><p>The platform needs JavaScript.</p></noscript></div></main>
+<footer class="wrap"><p class="note">Saved only in this browser, on this device, and locked with your password. Make a backup every week under Settings. <a href="https://chedevs1111.github.io/bbcm-website/">BBM Legal website</a> · <a href="../agents.html">How the WhatsApp agents work</a></p></footer>
+<p id="said" role="status" class="pane" hidden></p>
+<script type="module" src="../glass.js"></script><script type="module" src="app.js"></script></body></html>

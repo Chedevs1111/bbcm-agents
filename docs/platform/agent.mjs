@@ -3,8 +3,8 @@
  * It answers by itself only with fixed wording: times, confirmations, blank forms and a receipt.
  * Anything else waits for a person.
  */
-import { isCourtDay } from '../../src/deadlines.mjs';
-import { readEnquiry, slotText } from '../../docs/enquiries.mjs';
+import { isCourtDay } from './deadlines.mjs';
+import { readEnquiry, slotText } from './enquiries.mjs';
 import { DOCUMENTS } from './documents.mjs';
 
 const DAY = 864e5;

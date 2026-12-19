@@ -5,8 +5,8 @@
  *   MAIL_PASSWORD      the password of the MAIL_USER mailbox; without it no email is read or sent
  */
 import { waNumber, conflicts, slotText, STATUSES } from '../../docs/enquiries.mjs';
-import { addDays, clock, DRAFT_PROMPT, fresh, ignoreReason, list, openSlots, REPLIES, report, understand } from './agent.mjs';
-import { DOCUMENTS, makeDocument } from './documents.mjs';
+import { addDays, clock, DRAFT_PROMPT, fresh, ignoreReason, list, openSlots, REPLIES, report, understand } from '../../docs/platform/agent.mjs';
+import { DOCUMENTS, makeDocument } from '../../docs/platform/documents.mjs';
 import { address, readInbox, sendMail } from './mail.mjs';
 
 const BOOKED = 'Consultation booked';

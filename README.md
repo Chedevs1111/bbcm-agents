@@ -11,7 +11,11 @@ and never send anything a person did not approve.**
 
 ## The platform
 
-[`platform/`](platform/README.md) is the password-protected desk: website and email bookings, an email agent, documents, tasks and a weekday report. It is ready to install and works without n8n.
+[Open the platform](https://chedevs1111.github.io/bbcm-agents/platform/): enquiries, email replies, documents, tasks and a weekday report, in [`docs/platform/`](docs/platform).
+
+It runs in the browser, so it has no server. Everything is saved on that device only, locked with a password (PBKDF2 and AES-GCM, in `vault.mjs`). Nobody can recover a forgotten password. It prepares messages; a person sends them from WhatsApp or their email app, and the report is written while the platform is open.
+
+[`platform/`](platform/README.md) is an optional server version that reads the mailbox, replies and emails the report by itself. It is not installed.
 
 ## The problem
 
