@@ -32,7 +32,7 @@ One hour with the firm. Settle:
   used in the ordinary WhatsApp Business app**. Use a new number, or move the existing one
   knowing the staff will lose the app on it.
 - [ ] **The website's WhatsApp button** opens 083 762 7112 in the ordinary app. Use the
-  [enquiry desk](https://chedevs1111.github.io/bbcm-agents/enquiries.html) until the agents are live. If the
+  [enquiry desk](https://chedevs1111.github.io/bbcm-agents/platform/) until the agents are live. If the
   agents get a different number, change it on the website too (search for `27837627112`).
 - [ ] **Which messages may send without approval** from day one. Recommended: none for the first
   week of each agent.

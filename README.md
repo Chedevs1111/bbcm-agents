@@ -5,7 +5,7 @@ and never send anything a person did not approve.**
 
 **[See the agents and how they work →](https://chedevs1111.github.io/bbcm-agents/agents.html)** ·
 **[Open the savings calculator →](https://chedevs1111.github.io/bbcm-agents/)** ·
-**[Open the enquiry desk →](https://chedevs1111.github.io/bbcm-agents/enquiries.html)**
+**[Open the platform →](https://chedevs1111.github.io/bbcm-agents/platform/)**
 
 ---
 
@@ -103,7 +103,7 @@ src/deadlines.mjs     SA court-day, calendar-day and prescription maths
 scripts/              the workflow builders and the n8n validator
 docs/SETUP.md         install, test, go-live and handover guide
 docs/index.html       the savings calculator
-docs/enquiries.html   the enquiry desk (docs/enquiries.mjs holds its tested logic)
+docs/platform/        the platform (docs/enquiries.mjs holds the desk logic)
 test/                 automated tests
 ```
 
