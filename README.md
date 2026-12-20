@@ -15,7 +15,7 @@ and never send anything a person did not approve.**
 
 It runs in the browser, so it has no server. Everything is saved on that device only, locked with a password (PBKDF2 and AES-GCM, in `vault.mjs`). Nobody can recover a forgotten password. It prepares messages; a person sends them from WhatsApp or their email app, and the report is written while the platform is open.
 
-The Agents and Savings pages and a guided demonstration (`?demo`, made-up people, nothing saved) sit behind the same members' login. The two pages are published locked in `docs/members.json`; their readable copies stay in `private/`, which git ignores. `scripts/members.mjs` locks them again after a change or a new password. After changing a script or style in `docs/`, raise every `?v=` there together, so browsers never mix old and new files.
+[The members' area](https://chedevs1111.github.io/bbcm-agents/members.html) opens everything with one login: this desk and its guided demonstration (`?demo`), the BBM Legal platform and BBM Legal - Agents (both with sample data), and the Agents and Savings pages. The pages are published locked in `docs/members.json` and `docs/locked/`; their readable copies stay in `private/`, which git ignores. `scripts/members.mjs` locks them again after a change or a new password. After changing a script or style in `docs/`, raise every `?v=` there together, so browsers never mix old and new files.
 
 [`platform/`](platform/README.md) is an optional server version that reads the mailbox, replies and emails the report by itself. It is not installed.
 

@@ -1,5 +1,5 @@
 // The platform's screens. Everything on them came from strangers' emails and forms, so it is only ever added as text, never as HTML.
-import { api, backup, changePassword, demo, ready, restore, signOut } from './api.js?v=2';
+import { api, backup, changePassword, demo, ready, restore, signOut } from './api.js?v=3';
 import { STATUSES, canUse, conflicts, doubleBooked, readEnquiry, slotText, toCsv, toIcs, waNumber } from './enquiries.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -42,7 +42,7 @@ function today() {
   const box = s.mailbox;
   const next = upcoming();
   return [
-    head('Today', slotText(`${s.today} 00:00`).replace(' at 00:00', ''), s.local && !demo ? button('See how it works', () => { location.href = './?demo'; }) : ''),
+    head('Today', slotText(`${s.today} 00:00`).replace(' at 00:00', ''), s.local ? button('All platforms', () => { location.href = '../members.html'; }) : '', s.local && !demo ? button('See how it works', () => { location.href = './?demo'; }) : ''),
     s.local ? null : make('p', { className: box.on && !box.error ? 'ok' : 'warn', textContent: !box.on ? `Email is not connected yet, so nothing is read or sent from ${box.user}.` : box.error ? `The mailbox could not be read: ${box.error}` : `Email agent is on. Last checked ${box.ok || 'not yet'}.` }),
     make('div', { className: 'stats' }, stat(s.enquiries.filter((e) => e.status === 'New').length, 'new people to answer', 'desk'), stat(waiting().length, 'emails for a person', 'email'), stat(next.length, 'consultations ahead', 'desk'), stat(due().length, 'tasks due', 'today')),
     make('div', { className: 'grid' },

@@ -1,8 +1,8 @@
 // On GitHub there is no server: the data stays on this device, locked with the password. desk.mjs answers the screens.
-import { forget, signedIn, signIn } from '../members.mjs?v=2';
-import { sample } from './demo.mjs?v=2';
-import { blank, handle, tick } from './desk.mjs?v=2';
-import { isSealed, makeKey, seal, unseal } from './vault.mjs?v=2';
+import { forget, signedIn, signIn } from '../members.mjs?v=3';
+import { sample } from './demo.mjs?v=3';
+import { blank, handle, tick } from './desk.mjs?v=3';
+import { isSealed, makeKey, seal, unseal } from './vault.mjs?v=3';
 
 /** The demonstration: made-up people, kept in memory only. Nothing is saved, sent or read from the real desk. */
 export const demo = new URLSearchParams(location.search).has('demo');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { lockPages } from '../docs/members.mjs';
+import { BIG, lockPages } from '../docs/members.mjs';
 import { sample } from '../docs/platform/demo.mjs';
 import { handle } from '../docs/platform/desk.mjs';
 import { isSealed, unseal } from '../docs/platform/vault.mjs';
@@ -9,9 +9,13 @@ import { isSealed, unseal } from '../docs/platform/vault.mjs';
 const read = (p) => readFileSync(new URL(`../docs/${p}`, import.meta.url), 'utf8');
 
 test('the members pages are published locked, and the open pages only ask for the password', async () => {
-  assert.ok(isSealed(read('members.json')));
-  for (const f of ['members.json', 'agents.html', 'index.html']) assert.doesNotMatch(read(f), /Meet the agents|Morning brief|Value to the firm|R20 000/, f);
-  const text = await lockPages({ agents: '<h1>Secret é</h1>' }, 'only for this test');
+  const locked = ['members.json', ...BIG.map((p) => `locked/${p}.json`)], open = ['members', 'agents', 'index', ...BIG].map((p) => `${p}.html`);
+  for (const f of locked) assert.ok(isSealed(read(f)), f);
+  assert.equal(new Set(locked.map((f) => JSON.parse(read(f)).salt)).size, 1, 'one sign-in opens every page');
+  for (const f of [...locked, ...open]) assert.doesNotMatch(read(f), /Meet the agents|Morning brief|Value to the firm|R20 000|Mokoena|firm>|BBM Agents desk/, f);
+  const files = await lockPages({ agents: '<h1>Secret é</h1>', campus: 'big' }, 'only for this test'), text = files.members;
+  assert.deepEqual((await unseal(text, 'only for this test')).data, { agents: '<h1>Secret é</h1>' });
+  assert.equal((await unseal(files['locked/campus'], 'only for this test')).data, 'big');
   assert.equal((await unseal(text, 'only for this test')).data.agents, '<h1>Secret é</h1>');
   await assert.rejects(unseal(text, 'something else'));
 });

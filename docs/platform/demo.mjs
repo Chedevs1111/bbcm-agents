@@ -1,6 +1,6 @@
 /** Made-up people for the demonstration. Built with the platform's own rules, as if it all came in on the last working day. */
 import { addDays, clock, openSlots } from './agent.mjs';
-import { blank, handle, writeReport } from './desk.mjs?v=2';
+import { blank, handle, writeReport } from './desk.mjs?v=3';
 
 export function sample(ms = Date.now()) {
   const st = blank(), today = clock(ms).day;
