@@ -1,5 +1,5 @@
 // The platform's screens. Everything on them came from strangers' emails and forms, so it is only ever added as text, never as HTML.
-import { api, backup, changePassword, ready, restore, signOut } from './api.js';
+import { api, backup, changePassword, demo, ready, restore, signOut } from './api.js';
 import { STATUSES, canUse, conflicts, doubleBooked, readEnquiry, slotText, toCsv, toIcs, waNumber } from './enquiries.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -20,6 +20,7 @@ async function change(method, path, body, done) { await api(method, path, body ?
 const save = (name, blob) => { const a = make('a', { download: name, href: URL.createObjectURL(blob) }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
 // Without a server a person sends from their own email app. Long messages do not fit in its link, so they go through the clipboard.
 async function mailTo(to, subject, text) {
+  if (demo) { say(`Demonstration: nothing is sent. This would open your email app with the message to ${to} ready.`); return; }
   const long = text.length > 1500;
   if (long) await navigator.clipboard.writeText(text);
   location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(long ? '' : text)}`;
@@ -41,7 +42,7 @@ function today() {
   const box = s.mailbox;
   const next = upcoming();
   return [
-    head('Today', slotText(`${s.today} 00:00`).replace(' at 00:00', '')),
+    head('Today', slotText(`${s.today} 00:00`).replace(' at 00:00', ''), s.local && !demo ? button('See how it works', () => { location.href = './?demo'; }) : ''),
     s.local ? null : make('p', { className: box.on && !box.error ? 'ok' : 'warn', textContent: !box.on ? `Email is not connected yet, so nothing is read or sent from ${box.user}.` : box.error ? `The mailbox could not be read: ${box.error}` : `Email agent is on. Last checked ${box.ok || 'not yet'}.` }),
     make('div', { className: 'stats' }, stat(s.enquiries.filter((e) => e.status === 'New').length, 'new people to answer', 'desk'), stat(waiting().length, 'emails for a person', 'email'), stat(next.length, 'consultations ahead', 'desk'), stat(due().length, 'tasks due', 'today')),
     make('div', { className: 'grid' },
@@ -75,6 +76,7 @@ function card(e) {
     const pick = make('select', { 'aria-label': `Message for ${e.name}` }, ...Object.keys(REPLIES).filter((r) => e.slot || !/^(Confirm|Remind)/.test(r)).map((r) => make('option', { textContent: r })));
     if (e.slot) pick.value = e.status === BOOKED ? 'Remind about the consultation' : full.length ? 'Offer open times' : 'Confirm the time';
     const go = button('Open WhatsApp', async () => {
+      if (demo) { const text = REPLIES[pick.value](first(e.name), e); if (pick.value === 'Confirm the time') await change('PATCH', `enquiries/${e.id}`, { status: BOOKED }); say(`Demonstration: nothing is sent. WhatsApp would open with: ${text}`); return; }
       const url = `https://wa.me/${to}?text=${encodeURIComponent(REPLIES[pick.value](first(e.name), e))}`;
       // The tab must open on the click itself, or the browser blocks it. It is sent to WhatsApp only once the booking is saved.
       const tab = open('', '_blank'); if (tab) tab.opener = null;
@@ -83,7 +85,7 @@ function card(e) {
     }, true);
     acts.append(pick, go);
   }
-  if (use.call && to) acts.append(make('a', { className: 'do', href: `tel:+${to}`, textContent: 'Call' }));
+  if (use.call && to) acts.append(demo ? button('Call', () => say('Demonstration: nobody is called.')) : make('a', { className: 'do', href: `tel:+${to}`, textContent: 'Call' }));
   if (s.local && e.slot && e.email && e.safe !== 'I will contact you') acts.append(button('Confirm by email', async () => { if (e.status !== BOOKED) await change('PATCH', `enquiries/${e.id}`, { status: BOOKED }); await mailTo(e.email, 'Your consultation is confirmed', `${REPLIES['Confirm the time'](first(e.name), e)}\n\nBBM Legal\n083 762 7112`); }));
   if (e.slot && e.email && e.safe !== 'I will contact you' && s.mailbox.on) acts.append(button('Confirm by email', () => { if (confirm(`Email ${e.email} to confirm ${slotText(e.slot)}?`)) return change('POST', `enquiries-confirm/${e.id}`, {}, 'Confirmation sent.'); }));
   if (e.slot) acts.append(button('Add to calendar', () => save(`consultation-${e.slot.replace(/[ :]/g, '-')}.ics`, new Blob([toIcs(e)], { type: 'text/calendar' }))));
@@ -162,7 +164,7 @@ function documents() {
   const data = () => ({ id: doc.id, fields: Object.fromEntries(inputs.map(([f, i]) => [f, i.value])) });
   form.append(...inputs.map(([f, i]) => make('p', {}, make('label', {}, f, i))), make('p', {}, make('label', {}, 'Email it to (optional)', to)),
     make('div', { className: 'acts' }, button('Download Word file', () => download(data()), true),
-      button('Send by email', async () => { if (!to.value) throw new Error('Type the email address first.'); if (/draft/.test(doc.title) && !confirm('This is a draft. Has an attorney checked it?')) return; if (s.local) { await download(data()); await mailTo(to.value, `${doc.title.replace(' (draft)', '')} from BBM Legal`, `Good day,\n\nPlease find attached: ${doc.title.replace(' (draft)', '')}.\n\nBBM Legal\n083 762 7112`); say('Attach the downloaded file to the email that opened, then press send there.'); return; } if (confirm(`Send "${doc.title}" to ${to.value}?`)) return change('POST', 'documents', { ...data(), to: to.value }, 'Document sent.'); })));
+      button('Send by email', async () => { if (!to.value) throw new Error('Type the email address first.'); if (/draft/.test(doc.title) && !confirm('This is a draft. Has an attorney checked it?')) return; if (s.local) { if (!demo) await download(data()); await mailTo(to.value, `${doc.title.replace(' (draft)', '')} from BBM Legal`, `Good day,\n\nPlease find attached: ${doc.title.replace(' (draft)', '')}.\n\nBBM Legal\n083 762 7112`); if (!demo) say('Attach the downloaded file to the email that opened, then press send there.'); return; } if (confirm(`Send "${doc.title}" to ${to.value}?`)) return change('POST', 'documents', { ...data(), to: to.value }, 'Document sent.'); })));
   form.onsubmit = (e) => e.preventDefault();
   return [head('Documents', 'Make a document in seconds, then download it or email it to anyone.'), make('div', { className: 'grid' },
     pane('b', make('h2', { textContent: 'Choose one' }), make('div', { className: 'pick' }, ...s.documents.map((d) => { const b = make('button', { type: 'button', 'aria-pressed': String(d.id === chosen) }, d.title, make('small', { textContent: s.local ? (d.auto ? 'Ready to send' : 'You fill it in') : d.auto ? 'On request by email' : 'Made by you' })); b.onclick = () => { chosen = d.id; show(); }; return b; }))), form)];
@@ -179,10 +181,10 @@ function reports() {
 function safety() {
   const file = make('input', { type: 'file', accept: 'application/json', hidden: true });
   file.onchange = async () => { try { const text = await file.files[0].text(); if (confirm('Replace everything here with this backup? You will need the password it was made with.')) restore(text); } catch (e) { say(e.message); } file.value = ''; };
-  const now = make('input', { type: 'password', autocomplete: 'current-password', required: true }), next = make('input', { type: 'password', autocomplete: 'new-password', required: true, minLength: 12 });
-  const form = make('form', {}, make('p', {}, make('label', {}, 'Current password', now)), make('p', {}, make('label', {}, 'New password, 12 characters or more', next)), make('button', { textContent: 'Change password' }));
+  const now = make('input', { type: 'password', autocomplete: 'current-password', required: true }), next = make('input', { type: 'password', autocomplete: 'new-password', required: true });
+  const form = make('form', {}, make('p', {}, make('label', {}, 'Current password', now)), make('p', {}, make('label', {}, 'New password, 12 characters or more, or the members\' password', next)), make('button', { textContent: 'Change password' }));
   form.onsubmit = (e) => { e.preventDefault(); act(form.lastChild, async () => { await changePassword(now.value, next.value); form.reset(); say('Password changed. Older backups still open with the old one.'); }); };
-  return pane('', make('h2', { textContent: 'Backup and password' }), make('p', { className: 'hint', textContent: 'Everything is saved only in this browser. A backup is locked with your password. Use it to move to another device, or if this browser is cleared.' }), make('div', { className: 'acts' }, button('Back up now', () => { save(`bbm-platform-backup-${s.today}.json`, backup()); say('Backup made. Keep it somewhere safe.'); }, true), button('Restore a backup', () => file.click()), file), form);
+  return pane('', make('h2', { textContent: 'Backup and password' }), make('p', { className: 'hint', textContent: 'Everything is saved only in this browser. A backup is locked with your password. Use it to move to another device, or if this browser is cleared.' }), make('div', { className: 'acts' }, button('Back up now', () => { const copy = backup(); save(`bbm-platform-backup-${s.today}.json`, copy); say('Backup made. Keep it somewhere safe.'); }, true), button('Restore a backup', () => file.click()), file), form);
 }
 
 function settings() {

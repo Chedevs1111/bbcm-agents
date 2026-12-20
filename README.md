@@ -3,8 +3,8 @@
 **WhatsApp assistants that take the day-to-day admin off a small South African law firm —
 and never send anything a person did not approve.**
 
-**[See the agents and how they work →](https://chedevs1111.github.io/bbcm-agents/agents.html)** ·
-**[Open the savings calculator →](https://chedevs1111.github.io/bbcm-agents/)** ·
+**Members only: [the agents →](https://chedevs1111.github.io/bbcm-agents/agents.html)** ·
+**[Savings →](https://chedevs1111.github.io/bbcm-agents/)** ·
 **[Open the platform →](https://chedevs1111.github.io/bbcm-agents/platform/)**
 
 ---
@@ -14,6 +14,8 @@ and never send anything a person did not approve.**
 [Open the platform](https://chedevs1111.github.io/bbcm-agents/platform/): enquiries, email replies, documents, tasks and a weekday report, in [`docs/platform/`](docs/platform).
 
 It runs in the browser, so it has no server. Everything is saved on that device only, locked with a password (PBKDF2 and AES-GCM, in `vault.mjs`). Nobody can recover a forgotten password. It prepares messages; a person sends them from WhatsApp or their email app, and the report is written while the platform is open.
+
+The Agents and Savings pages and a guided demonstration (`?demo`, made-up people, nothing saved) sit behind the same members' login. The two pages are published locked in `docs/members.json`; their readable copies stay in `private/`, which git ignores. `scripts/members.mjs` locks them again after a change or a new password.
 
 [`platform/`](platform/README.md) is an optional server version that reads the mailbox, replies and emails the report by itself. It is not installed.
 
@@ -102,7 +104,7 @@ whatsapp/             the 7 WhatsApp message templates to register with Meta
 src/deadlines.mjs     SA court-day, calendar-day and prescription maths
 scripts/              the workflow builders and the n8n validator
 docs/SETUP.md         install, test, go-live and handover guide
-docs/index.html       the savings calculator
+docs/members.json     the Agents and Savings pages, locked (members only)
 docs/platform/        the platform (docs/enquiries.mjs holds the desk logic)
 test/                 automated tests
 ```
