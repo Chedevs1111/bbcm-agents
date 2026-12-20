@@ -2,7 +2,7 @@
  * The members' login. members.json holds the Agents and Savings pages, locked with the members' password.
  * The password itself is never published. Because the locked file is public, only a long password makes it hard to guess.
  */
-import { makeKey, seal, unseal } from './platform/vault.mjs';
+import { makeKey, seal, unseal } from './platform/vault.mjs?v=2';
 
 const KEY = 'bbm-member';
 const b64 = (u8) => btoa(String.fromCharCode(...u8));

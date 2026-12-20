@@ -1,5 +1,5 @@
 // The platform's screens. Everything on them came from strangers' emails and forms, so it is only ever added as text, never as HTML.
-import { api, backup, changePassword, demo, ready, restore, signOut } from './api.js';
+import { api, backup, changePassword, demo, ready, restore, signOut } from './api.js?v=2';
 import { STATUSES, canUse, conflicts, doubleBooked, readEnquiry, slotText, toCsv, toIcs, waNumber } from './enquiries.mjs';
 
 const $ = (id) => document.getElementById(id);

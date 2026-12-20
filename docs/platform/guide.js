@@ -1,5 +1,5 @@
 // The guided demonstration. It presses the platform's real buttons, on made-up people.
-import { api, demo, ready } from './api.js';
+import { api, demo, ready } from './api.js?v=2';
 
 const $ = (id) => document.getElementById(id), view = $('view');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
