@@ -9,7 +9,7 @@ import { isSealed, unseal } from '../docs/platform/vault.mjs';
 const read = (p) => readFileSync(new URL(`../docs/${p}`, import.meta.url), 'utf8');
 
 test('the members pages are published locked, and the open pages only ask for the password', async () => {
-  const locked = ['members.json', ...BIG.map((p) => `locked/${p}.json`)], open = ['members', 'agents', 'index', ...BIG].map((p) => `${p}.html`);
+  const locked = ['members.json', ...BIG.map((p) => `locked/${p}.json`)], open = ['members', 'agents', 'savings', 'index', ...BIG].map((p) => `${p}.html`);
   for (const f of locked) assert.ok(isSealed(read(f)), f);
   assert.equal(new Set(locked.map((f) => JSON.parse(read(f)).salt)).size, 1, 'one sign-in opens every page');
   for (const f of [...locked, ...open]) assert.doesNotMatch(read(f), /Meet the agents|Morning brief|Value to the firm|R20 000|Mokoena|firm>|BBM Agents desk/, f);

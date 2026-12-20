@@ -4,7 +4,7 @@
 and never send anything a person did not approve.**
 
 **Members only: [the agents →](https://chedevs1111.github.io/bbcm-agents/agents.html)** ·
-**[Savings →](https://chedevs1111.github.io/bbcm-agents/)** ·
+**[Savings →](https://chedevs1111.github.io/bbcm-agents/savings.html)** ·
 **[Open the platform →](https://chedevs1111.github.io/bbcm-agents/platform/)**
 
 ---
