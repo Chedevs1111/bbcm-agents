@@ -265,7 +265,7 @@ test('email: addresses and subjects cannot smuggle commands; accents and html ar
 
 test('the platform uses the same desk logic and design as the public pages', () => {
   const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
-  for (const f of ['app.js', 'app.css']) assert.equal(read(`../platform/public/${f}`), read(`../docs/platform/${f}`), f);
+  for (const f of ['app.js', 'app.css', 'whatsapp.mjs']) assert.equal(read(`../platform/public/${f}`), read(`../docs/platform/${f}`), f);
   assert.equal(read('../docs/platform/deadlines.mjs'), read('../src/deadlines.mjs'));
   for (const f of ['enquiries.mjs', 'glass.css', 'glass.js', 'logo.svg']) assert.equal(read(`../platform/public/${f}`), read(`../docs/${f}`), f);
 });

@@ -11,7 +11,7 @@ and never send anything a person did not approve.**
 
 ## The platform
 
-[Open the platform](https://chedevs1111.github.io/bbcm-agents/platform/): enquiries, email replies, documents, tasks and a weekday report, in [`docs/platform/`](docs/platform).
+[Open the platform](https://chedevs1111.github.io/bbcm-agents/platform/): enquiries, WhatsApp replies and follow-ups, attorney allocation, email replies, documents, tasks and a weekday report, in [`docs/platform/`](docs/platform). The WhatsApp rules and wording are in `whatsapp.mjs`.
 
 It runs in the browser, so it has no server. Everything is saved on that device only, locked with a password (PBKDF2 and AES-GCM, in `vault.mjs`). Nobody can recover a forgotten password. It prepares messages; a person sends them from WhatsApp or their email app, and the report is written while the platform is open.
 

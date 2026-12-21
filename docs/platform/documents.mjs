@@ -46,7 +46,7 @@ export const DOCUMENTS = [
   },
   {
     id: 'consultation', title: 'Consultation confirmation', fields: ['Client', 'Day and time', 'Meeting by'],
-    build: (d) => [P(`Dear ${d.Client}`), P(`This confirms your consultation with BBM Legal on ${d['Day and time']}, by ${d['Meeting by']}.`), P('Please have your ID and marriage certificate ready. To change the time, call or WhatsApp 083 762 7112.'), P('BBM Legal')],
+    build: (d) => [P(`Dear ${d.Client}`), P(`This confirms your consultation with BBM Legal on ${d['Day and time']}, by ${d['Meeting by']}.`), P('Please have the names of both sides and the case number ready, if there is one. To change the time, call or WhatsApp 083 762 7112.'), P('BBM Legal')],
   },
   {
     id: 'engagement', title: 'Engagement letter (draft)', fields: ['Client', 'Matter', 'Work to be done', 'Fees', 'Attorney'],

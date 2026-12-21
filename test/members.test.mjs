@@ -24,7 +24,7 @@ test('the demonstration works on any day and has nobody real in it', () => {
   for (const day of ['2026-12-20', '2026-12-24', '2027-01-01', '2027-01-04', '2027-04-03', '2027-06-16']) {
     const ms = Date.parse(`${day}T12:00:00+02:00`), st = sample(ms);
     const s = handle(st, 'GET', 'state', {}, ms);
-    assert.equal(s.enquiries.length, 4, day); assert.equal(s.messages.length, 2, day);
+    assert.equal(s.enquiries.length, 5, day); assert.equal(s.messages.length, 2, day);
     assert.ok(s.spare && s.open.includes(s.spare), day);
     assert.match(s.reports[0].body, /Thandi Example/, day);
     for (const e of s.enquiries) { assert.match(e.phone, /^082 000 \d{4}$/); assert.match(e.email, /^$|@example\.com$/); }

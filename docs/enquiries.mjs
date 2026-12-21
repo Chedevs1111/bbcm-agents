@@ -9,6 +9,10 @@ const LABELS = {
   name: /^name:\s*(.+)$/im,
   phone: /^(?:phone|whatsapp):\s*(.+)$/im,
   email: /^email:\s*(\S+@\S+)\s*$/im,
+  firm: /^firm:\s*(.+)$/im,
+  area: /^court or area:\s*(.+)$/im,
+  want: /^request:\s*(.+)$/im,
+  progress: /^stage:\s*(.+)$/im,
   topic: /^help needed:\s*(.+)$/im,
   time: /^best time to call:\s*(.+)$/im,
   safe: /^safest way to reach me:\s*(.+)$/im,
@@ -80,7 +84,7 @@ export function toCsv(all) {
   const head = 'Received at,Name,WhatsApp,Matter type,Summary,Conflict result,Consultation slot,Status';
   return [head, ...all.map((e) => [
     e.received, e.name, waNumber(e.phone) || e.phone, e.topic,
-    [e.ref, e.safe && `Contact: ${e.safe}`, e.time && `Best time: ${e.time}`, e.note].filter(Boolean).join('; '),
+    [e.ref, e.want, e.firm && `Firm: ${e.firm}`, e.area && `Area: ${e.area}`, e.safe && `Contact: ${e.safe}`, e.time && `Best time: ${e.time}`, e.note].filter(Boolean).join('; '),
     conflicts(e, all).length ? 'possible conflict' : 'none found', e.status === 'Consultation booked' ? e.slot : '', e.status,
   ].map(cell).join(','))].join('\n');
 }

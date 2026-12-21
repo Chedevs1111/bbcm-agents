@@ -4,16 +4,18 @@
  */
 import { addDays, clock, list, openSlots, REPLIES, report, understand } from './agent.mjs';
 import { DOCUMENTS, makeDocument } from './documents.mjs';
-import { STATUSES, conflicts, slotText } from './enquiries.mjs';
+import { STATUSES, conflicts, readEnquiry, slotText, waNumber } from './enquiries.mjs';
+import { AUTOMATIC, FOLLOW, QUICK, barred, readWhatsApp } from './whatsapp.mjs?v=4';
 
 const BOOKED = 'Consultation booked';
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
-const FIELDS = { ref: 24, status: 30, name: 80, phone: 20, email: 120, topic: 80, other: 80, time: 40, safe: 40, slot: 16, how: 40, follow: 10, note: 300 };
+const FIELDS = { ref: 24, status: 30, name: 80, phone: 20, email: 120, topic: 80, other: 80, time: 40, safe: 40, slot: 16, how: 40, follow: 10, note: 300, firm: 80, area: 60, want: 40, progress: 40 };
+const ATTORNEY = { name: 80, firm: 80, phone: 20, matters: 200, areas: 200, languages: 120, conflicts: 600, available: 3 };
 const trim = (v, n) => String(v ?? '').trim().slice(0, n);
 
 export const blank = () => ({
-  enquiries: [], messages: [], tasks: [], reports: [], log: [],
+  enquiries: [], messages: [], tasks: [], reports: [], log: [], chats: [], attorneys: [], texts: {},
   settings: { times: '09:00, 11:00, 14:00', closed: '2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-28, 2026-12-29, 2026-12-30, 2026-12-31', report_time: '17:00', report_to: 'info@bbcmsummons.co.za' },
 });
 
@@ -78,6 +80,35 @@ function readEmail(st, now, body) {
   return m;
 }
 
+/** A WhatsApp someone pasted in: finds or adds the person, and prepares the reply. */
+function readChat(st, now, body) {
+  const text = trim(body.text, 4000), web = readEnquiry(text), number = waNumber(body.phone || web.phone);
+  if (!text) throw new Error('Paste the message first');
+  if (!number) throw new Error('Type the WhatsApp number it came from');
+  const e = st.enquiries.find((x) => (web.ref && x.ref === web.ref) || waNumber(x.phone) === number)
+    ?? add(st, now, { ...web, phone: body.phone || web.phone, name: trim(body.name, 80) || web.name || `WhatsApp ${number.slice(-4)}` }, 'WhatsApp');
+  // The same person can send a second matter from the website: fill only what is still empty.
+  for (const k of Object.keys(FIELDS)) if (web[k] && !e[k]) e[k] = trim(web[k], FIELDS[k]);
+  const seen = web.ref ? { want: web.want || (web.slot ? 'Book a call' : 'Website enquiry'), urgent: readWhatsApp(text, []).urgent, reply: `Thank you. We have your details${web.slot ? ` and your request for ${slotText(web.slot)}` : ''}. We will check for conflicts and reply about the next step.${web.ref ? ` Your reference is ${web.ref}.` : ''}` } : readWhatsApp(text, free(st, now), st.texts);
+  if (!e.want) e.want = { [QUICK.attorney[0]]: 'An attorney allocated', [QUICK.refer[0]]: 'Mediation' }[seen.want] ?? '';
+  if (conflicts(e, st.enquiries).length) task(st, now, `Check a possible conflict: ${e.name}`, now.day);
+  if (seen.urgent) task(st, now, `URGENT WhatsApp from ${e.name}`, now.day);
+  for (const c of st.chats) if (c.person === e.id && c.status === 'waiting') c.status = 'answered';
+  st.chats.unshift({ id: crypto.randomUUID(), person: e.id, at: now.at, direction: 'in', text, want: seen.want, urgent: seen.urgent, status: 'waiting', draft: seen.reply });
+  log(st, now, 'WhatsApp agent', `Read a message from ${e.name}: ${seen.want}`);
+  return e;
+}
+
+/** Someone pressed send: keep it in the history and plan the next follow-up. */
+function sent(st, now, e, text, step) {
+  if (!trim(text, 4000)) throw new Error('Write the reply first');
+  st.chats.unshift({ id: crypto.randomUUID(), person: e.id, at: now.at, direction: 'out', text: trim(text, 4000), status: 'sent' });
+  if (e.status === 'New') e.status = 'Contacted';
+  e.step = step;
+  if (!['Client', 'Closed', BOOKED].includes(e.status) && e.safe !== 'I will contact you') e.follow = FOLLOW[step] ? addDays(now.day, FOLLOW[step][0]) : '';
+  log(st, now, 'WhatsApp agent', `${step ? `Follow-up ${step}` : 'Reply'} sent to ${e.name}`);
+}
+
 export function writeReport(st, day) {
   const on = (x) => x.at.startsWith(day), logged = (who, what) => st.log.filter((l) => on(l) && l.who === who && l.what.startsWith(what));
   return report(day, {
@@ -101,11 +132,40 @@ export function tick(st, ms = Date.now()) {
 
 export function handle(st, method, path, body = {}, ms = Date.now()) {
   const now = clock(ms), [what, id, action] = path.split('/'), route = `${method} ${what}`;
+  st.chats ??= []; st.attorneys ??= []; st.texts ??= {}; // desks saved before WhatsApp was added
   const find = (all) => all.find((x) => x.id === id) ?? (() => { throw new Error('That is no longer here'); })();
   if (route === 'GET state') return structuredClone({ ...st, local: true, today: now.day, open: free(st, now).slice(0, 60), mailbox: { on: false, user: 'info@bbcmsummons.co.za' }, log: st.log.slice(0, 60), tasks: st.tasks.filter((t) => !t.done || t.done === now.day).sort((a, b) => (a.due < b.due ? -1 : 1)), documents: DOCUMENTS.map(({ id: i, title, fields, auto }) => ({ id: i, title, fields, auto: Boolean(auto) })) });
   if (route === 'POST enquiries') return { id: add(st, now, body, 'desk').id };
   if (route === 'PATCH enquiries') { put(st, now, find(st.enquiries), clean(body)); return {}; }
-  if (route === 'DELETE enquiries') { const gone = find(st.enquiries); st.enquiries = st.enquiries.filter((e) => e !== gone); if (gone.email) st.messages = st.messages.filter((m) => m.address !== gone.email); st.tasks = st.tasks.filter((t) => !t.title.includes(gone.name)); st.log = st.log.filter((l) => !l.what.includes(gone.name)); return {}; }
+  if (route === 'DELETE enquiries') { const gone = find(st.enquiries); st.chats = st.chats.filter((c) => c.person !== gone.id); st.enquiries = st.enquiries.filter((e) => e !== gone); if (gone.email) st.messages = st.messages.filter((m) => m.address !== gone.email); st.tasks = st.tasks.filter((t) => !t.title.includes(gone.name)); st.log = st.log.filter((l) => !l.what.includes(gone.name)); return {}; }
+  if (route === 'POST chats' && !id) return { id: readChat(st, now, body).id };
+  if (route === 'POST chats') {
+    const c = find(st.chats), e = st.enquiries.find((x) => x.id === c.person);
+    if (c.status !== 'waiting') throw new Error('This message was already dealt with');
+    if (action === 'send') sent(st, now, e, body.text, 0);
+    c.status = action === 'send' ? 'answered' : 'closed';
+    return {};
+  }
+  if (route === 'POST follow') { const e = find(st.enquiries), step = (e.step ?? 0) + 1; if (step > FOLLOW.length) throw new Error('All follow-ups were sent'); sent(st, now, e, body.text, step); return {}; }
+  if (route === 'POST texts') { if (!(body.key in AUTOMATIC) && !(body.key in QUICK)) throw new Error('Unknown reply'); st.texts[body.key] = trim(body.text, 1000); return {}; }
+  if (route === 'POST attorneys' || route === 'PATCH attorneys') {
+    const d = Object.fromEntries(Object.entries(ATTORNEY).filter(([k]) => k in body).map(([k, n]) => [k, trim(body[k], n)]));
+    if ('name' in d && !d.name) throw new Error('A name is needed');
+    if (id) Object.assign(find(st.attorneys), d); else st.attorneys.push({ ...Object.fromEntries(Object.keys(ATTORNEY).map((k) => [k, ''])), available: 'Yes', ...d, id: crypto.randomUUID() });
+    return {};
+  }
+  if (route === 'DELETE attorneys') { const a = find(st.attorneys); if (st.enquiries.some((e) => e.attorney === a.id && e.status !== 'Closed')) throw new Error(`${a.name} still has a matter. Allocate it to someone else first.`); st.attorneys = st.attorneys.filter((x) => x !== a); return {}; }
+  if (route === 'POST allocate') {
+    const e = find(st.enquiries);
+    if (!body.attorney) { e.attorney = ''; return {}; }
+    const a = st.attorneys.find((x) => x.id === body.attorney);
+    if (!a) throw new Error('That attorney is no longer here');
+    if (!e.other) throw new Error("Add the other party's name first, so that names can be checked for conflicts");
+    const why = barred(a, e, st.enquiries);
+    if (why) throw new Error(`${a.name} ${why}`);
+    e.attorney = a.id; log(st, now, 'Allocation', `Allocated ${a.name} to ${e.name}`);
+    return {};
+  }
   if (route === 'POST messages' && !id) return { intent: readEmail(st, now, body).intent };
   if (route === 'POST messages') {
     const m = find(st.messages);

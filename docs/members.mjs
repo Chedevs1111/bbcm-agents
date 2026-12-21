@@ -2,7 +2,7 @@
  * The members' login. members.json holds the small pages and locked/ holds the two big platforms, all locked with one key.
  * The password itself is never published. Because the locked file is public, only a long password makes it hard to guess.
  */
-import { makeKey, seal, unseal } from './platform/vault.mjs?v=3';
+import { makeKey, seal, unseal } from './platform/vault.mjs?v=4';
 
 const KEY = 'bbm-member';
 const b64 = (u8) => btoa(String.fromCharCode(...u8));

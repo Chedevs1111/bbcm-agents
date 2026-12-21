@@ -1,5 +1,6 @@
 // The platform's screens. Everything on them came from strangers' emails and forms, so it is only ever added as text, never as HTML.
-import { api, backup, changePassword, demo, ready, restore, signOut } from './api.js?v=3';
+import { api, backup, changePassword, demo, ready, restore, signOut } from './api.js?v=4';
+import { AUTOMATIC, FOLLOW, QUICK, fill, suggest } from './whatsapp.mjs';
 import { STATUSES, canUse, conflicts, doubleBooked, readEnquiry, slotText, toCsv, toIcs, waNumber } from './enquiries.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -58,12 +59,12 @@ function today() {
 
 // ---- Desk ----
 const REPLIES = {
-  'First reply': (n) => `Good day ${n}, this is BBM Legal. Thank you for your message. When would suit you for a first conversation?`,
-  'Confirm the time': (n, e) => `Good day ${n}, this is BBM Legal. Your consultation is confirmed for ${slotText(e.slot)}${e.how ? `, by ${e.how.toLowerCase().replace('whatsapp', 'WhatsApp')}` : ''}. Please have your ID and marriage certificate ready.`,
+  'First reply': (n) => `Good day ${n}, this is BBM Legal. Thank you for your message. When would suit you for a call about the matter?`,
+  'Confirm the time': (n, e) => `Good day ${n}, this is BBM Legal. Your consultation is confirmed for ${slotText(e.slot)}${e.how ? `, by ${e.how.toLowerCase().replace('whatsapp', 'WhatsApp')}` : ''}. Please have the names of both sides and the case number ready, if there is one.`,
   'Offer open times': (n) => `Good day ${n}, this is BBM Legal. These times are open: ${s.open.slice(0, 3).map(slotText).join('; ')}. Which suits you?`,
   'Remind about the consultation': (n, e) => `Good day ${n}, this is BBM Legal. A reminder of your consultation on ${slotText(e.slot)}. Please reply if you need to change it.`,
-  'Ask for documents': (n) => `Good day ${n}, this is BBM Legal. Please send us what you have of these: your ID, marriage certificate, antenuptial contract, children's birth certificates and proof of income.`,
-  'Follow up': (n) => `Good day ${n}, this is BBM Legal. We are following up on your enquiry. Do you still need our help?`,
+  'Ask for documents': (n) => `Good day ${n}, this is BBM Legal. Please send us the names of both sides, who represents each of them, the court and case number, and a short list of what is in dispute.`,
+  'Follow up': (n) => `Good day ${n}, this is BBM Legal. We are following up on your enquiry. Would you still like us to help with this matter?`,
 };
 
 function card(e) {
@@ -90,13 +91,13 @@ function card(e) {
   if (e.slot && e.email && e.safe !== 'I will contact you' && s.mailbox.on) acts.append(button('Confirm by email', () => { if (confirm(`Email ${e.email} to confirm ${slotText(e.slot)}?`)) return change('POST', `enquiries-confirm/${e.id}`, {}, 'Confirmation sent.'); }));
   if (e.slot) acts.append(button('Add to calendar', () => save(`consultation-${e.slot.replace(/[ :]/g, '-')}.ics`, new Blob([toIcs(e)], { type: 'text/calendar' }))));
   acts.append(button('Delete', () => { if (confirm(`Delete ${e.name}, with their emails and tasks? This cannot be undone.`)) return change('DELETE', `enquiries/${e.id}`, {}, 'Deleted.'); }));
-  return make('article', { className: 'pane item' }, make('b', { textContent: e.name }), p([e.topic, e.ref, `${e.source}, ${e.received}`].filter(Boolean).join(' · ')),
+  return make('article', { className: 'pane item' }, make('b', { textContent: e.name }), p([e.want, e.topic, e.progress, e.area, e.firm, e.ref, `${e.source}, ${e.received}`].filter(Boolean).join(' · ')),
     clash.length && p(`Possible conflict with ${clash.map((c) => c.name).join(', ')}. Check before replying.`, 'warn'),
     e.safe && e.safe !== 'WhatsApp or phone' && p(e.safe === 'I will contact you' ? 'Do not contact. They will contact you.' : `Contact by ${e.safe.replace('only', '').trim()} only.`, 'warn'),
     e.slot && p(`${e.status === BOOKED ? 'Booked' : 'Wants'} ${slotText(e.slot)}${e.how ? ` (${e.how})` : ''}`, 'slot'), full.length && p(`Time already booked for ${full.map((c) => c.name).join(', ')}.`, 'warn'),
-    p([e.phone, e.email].filter(Boolean).join(' · ')), e.phone && !to && p('Check the phone number.', 'warn'), e.time && p(`Best time: ${e.time}`), p(e.note), isDue(e) && p('Follow up now.', 'warn'),
+    p([e.phone, e.email].filter(Boolean).join(' · ')), e.attorney && p(`Allocated to ${s.attorneys.find((a) => a.id === e.attorney)?.name ?? 'an attorney'}`), e.phone && !to && p('Check the phone number.', 'warn'), e.time && p(`Best time: ${e.time}`), p(e.note), isDue(e) && p('Follow up now.', 'warn'),
     make('label', {}, 'Stage', stage),
-    make('details', {}, make('summary', { textContent: 'Change details' }), field('Consultation', { type: 'datetime-local', value: e.slot.replace(' ', 'T'), onchange: set('slot', (v) => v.replace('T', ' ')) }), field('Follow up on', { type: 'date', value: e.follow, onchange: set('follow') }), field('Email', { type: 'email', value: e.email, onchange: set('email') }), field('Other party', { value: e.other, maxLength: 80, onchange: set('other') }), field('Note', { value: e.note, maxLength: 300, onchange: set('note') })),
+    make('details', {}, make('summary', { textContent: 'Change details' }), field('Consultation', { type: 'datetime-local', value: e.slot.replace(' ', 'T'), onchange: set('slot', (v) => v.replace('T', ' ')) }), field('Follow up on', { type: 'date', value: e.follow, onchange: set('follow') }), field('Email', { type: 'email', value: e.email, onchange: set('email') }), field('Law firm', { value: e.firm ?? '', maxLength: 80, onchange: set('firm') }), field('Court or area', { value: e.area ?? '', maxLength: 60, onchange: set('area') }), field('Other party', { value: e.other, maxLength: 80, onchange: set('other') }), field('Note', { value: e.note, maxLength: 300, onchange: set('note') })),
     acts);
 }
 
@@ -108,14 +109,14 @@ function desk() {
     board.replaceChildren(...STATUSES.map((t) => { const here = shown.filter((e) => e.status === t).sort((a, b) => ((a.slot || a.follow || '9') < (b.slot || b.follow || '9') ? -1 : 1)); return make('section', { className: 'col' }, make('h3', { textContent: `${t} (${here.length})` }), ...here.map(card)); }));
   };
   const find = make('input', { type: 'search', placeholder: 'Search', value: search, 'aria-label': 'Search people' }); find.oninput = () => { search = find.value; draw(); };
-  const fields = { name: ['Name', { required: true, maxLength: 80 }], phone: ['Phone', { type: 'tel', maxLength: 20 }], email: ['Email', { type: 'email', maxLength: 120 }], topic: ['Help needed', { maxLength: 80 }], other: ["Other party's name, for a conflict check", { maxLength: 80 }], slot: ['Consultation time', { type: 'datetime-local' }], how: ['Meet by', { maxLength: 40 }], follow: ['Follow up on', { type: 'date' }], note: ['Note', { maxLength: 300 }] };
+  const fields = { name: ['Name', { required: true, maxLength: 80 }], phone: ['Phone', { type: 'tel', maxLength: 20 }], email: ['Email', { type: 'email', maxLength: 120 }], topic: ['Type of matter', { maxLength: 80 }], firm: ['Law firm', { maxLength: 80 }], area: ['Court or area', { maxLength: 60 }], other: ["Other party's name, for a conflict check", { maxLength: 80 }], slot: ['Consultation time', { type: 'datetime-local' }], how: ['Meet by', { maxLength: 40 }], follow: ['Follow up on', { type: 'date' }], note: ['Note', { maxLength: 300 }] };
   const form = make('form', { className: 'pane' }, make('h2', { textContent: 'Add a person' }), make('p', { className: 'hint', textContent: `${s.local ? '' : 'Website bookings and emails arrive by themselves. '}Paste a ${s.local ? 'website booking or ' : ''}WhatsApp message here and the details fill themselves in.` }));
   const paste = make('textarea', { 'aria-label': 'WhatsApp message', placeholder: 'Paste the WhatsApp message' });
   const safe = make('select', { name: 'safe' }, ...['WhatsApp or phone', 'WhatsApp only', 'Phone call only', 'I will contact you'].map((o) => make('option', { textContent: o })));
   let found = {};
   paste.oninput = () => { found = readEnquiry(paste.value); for (const [k, v] of Object.entries(found)) if (v && form.elements[k]) form.elements[k].value = k === 'slot' ? v.replace(' ', 'T') : v; };
   form.append(paste, make('p'), make('div', { className: 'fields' }, ...Object.entries(fields).map(([name, [label, props]]) => field(label, { name, ...props })), make('label', {}, 'Safest way to reach them', safe)), make('div', { className: 'acts' }, make('button', { className: 'main', textContent: 'Add person' })));
-  form.onsubmit = (e) => { e.preventDefault(); act(form.querySelector('button.main'), () => change('POST', 'enquiries', { ...Object.fromEntries(new FormData(form)), ref: found.ref, time: found.time ?? '' }, 'Added.')); };
+  form.onsubmit = (e) => { e.preventDefault(); act(form.querySelector('button.main'), () => change('POST', 'enquiries', { ...Object.fromEntries(new FormData(form)), ref: found.ref, time: found.time ?? '', want: found.want ?? '', progress: found.progress ?? '' }, 'Added.')); };
   const file = make('input', { type: 'file', accept: 'application/json', hidden: true });
   file.onchange = async () => {
     let n = 0, last = '';
@@ -196,13 +197,78 @@ function settings() {
     pane('', make('h2', { textContent: 'Times and reports' }), text('times', 'Consultation times'), text('closed', 'Extra days closed (weekends and public holidays already are)', {}, 'textarea'), text('report_time', 'Daily report at', { type: 'time' }), text('report_to', 'Send the report to', { type: 'email' })))];
 }
 
-const TABS = { today: ['Today', today], desk: ['Enquiries', desk, () => s.enquiries.filter((e) => e.status === 'New').length], email: ['Email', email, () => waiting().length], documents: ['Documents', documents], reports: ['Reports', reports], settings: ['Settings', settings] };
-const current = () => (TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'today');
+// ---- WhatsApp ----
+/** Opens WhatsApp with the text ready. The tab must open on the click itself, or the browser blocks it. */
+async function toWhatsApp(phone, text, saveFirst) {
+  if (demo) { await saveFirst?.(); say(`Demonstration: nothing is sent. WhatsApp would open with: ${text}`); return; }
+  const tab = open('', '_blank'); if (tab) tab.opener = null;
+  try { await saveFirst?.(); } catch (err) { tab?.close(); throw err; }
+  const url = `https://wa.me/${waNumber(phone)}?text=${encodeURIComponent(text)}`;
+  if (tab) tab.location.href = url; else location.href = url;
+}
+const copy = (get) => button('Copy', async () => { await navigator.clipboard.writeText(get()); say('Copied. Paste it into the WhatsApp Business app.'); });
+const chatsWaiting = () => s.chats.filter((c) => c.direction === 'in' && c.status === 'waiting');
+const followUps = () => s.enquiries.filter((e) => isDue(e) && canUse(e.safe).whatsapp && waNumber(e.phone) && (e.step ?? 0) < FOLLOW.length && !chatsWaiting().some((c) => c.person === e.id));
+const unallocated = () => s.enquiries.filter((e) => /attorney|both/i.test(e.want ?? '') && !e.attorney && e.status !== 'Closed');
+
+function whatsapp() {
+  const person = (id) => s.enquiries.find((e) => e.id === id), history = (id, now) => s.chats.filter((c) => c.person === id && c !== now);
+  const area = (value, label) => make('textarea', { value, 'aria-label': label, placeholder: 'Write a reply' });
+  const paste = make('form', { className: 'pane a', id: 'paste' }, make('h2', { textContent: 'Paste a message' }), make('p', { className: 'hint', textContent: 'The agent reads it, adds the person to the desk and prepares the reply. A message from the website already holds the number.' }),
+    make('div', { className: 'fields' }, field('WhatsApp number', { name: 'phone', type: 'tel', maxLength: 20 }), field('Name', { name: 'name', maxLength: 80 })), make('p'), field('Message', { name: 'text', required: true, maxLength: 4000 }, 'textarea'), make('div', { className: 'acts' }, make('button', { className: 'main', textContent: 'Prepare the reply' })));
+  paste.onsubmit = (e) => { e.preventDefault(); act(paste.querySelector('button'), () => change('POST', 'chats', Object.fromEntries(new FormData(paste)), 'The reply is ready.')); };
+
+  const waitingNow = chatsWaiting().sort((a, b) => b.urgent - a.urgent).map((c) => {
+    const e = person(c.person), text = area(c.draft, `Reply to ${e.name}`), past = history(e.id, c), can = canUse(e.safe).whatsapp;
+    return make('article', { className: 'pane mail' }, make('header', {}, make('h3', { textContent: e.name }), c.urgent ? make('b', { className: 'warn', textContent: 'Urgent' }) : null, make('small', { textContent: `${c.want}, ${c.at}` })),
+      make('div', { className: 'letter', textContent: c.text, tabIndex: 0 }), can ? null : make('p', { className: 'warn', textContent: 'This person asked not to be sent a WhatsApp.' }),
+      make('p', { className: 'hint', textContent: c.draft ? 'Check the reply, then press send in WhatsApp.' : 'The agent has no fixed answer for this one. Please write the reply.' }), text,
+      make('div', { className: 'acts' }, can ? button('Send in WhatsApp', () => { if (!text.value.trim()) throw new Error('Write the reply first.'); return toWhatsApp(e.phone, text.value, () => change('POST', `chats/${c.id}/send`, { text: text.value })); }, true) : null, button('No reply needed', () => change('POST', `chats/${c.id}/close`, {}, 'Closed.'))),
+      past.length ? make('details', {}, make('summary', { textContent: `Earlier messages (${past.length})` }), ...past.map((m) => make('div', { className: 'letter', textContent: `${m.direction === 'in' ? e.name : 'BBM Legal'}, ${m.at}\n${m.text}` }))) : null);
+  });
+
+  const follow = followUps().map((e) => { const step = e.step ?? 0, text = area(`Good day ${first(e.name)}, this is BBM Legal. ${FOLLOW[step][1]}`, `Follow-up to ${e.name}`);
+    return make('div', {}, make('b', { textContent: e.name }), make('small', { textContent: `Follow-up ${step + 1} of ${FOLLOW.length}, due ${e.follow}` }), text, make('div', { className: 'acts' }, button('Send follow-up', () => toWhatsApp(e.phone, text.value, () => change('POST', `follow/${e.id}`, { text: text.value })), true), button('Stop', () => change('PATCH', `enquiries/${e.id}`, { follow: '' }, 'No more follow-ups for this person.')))); });
+
+  const wanting = unallocated().map((e) => {
+    const best = e.other ? suggest(e, s.attorneys, s.enquiries) : [], pick = make('select', { 'aria-label': `Attorney for ${e.name}` }, ...best.map(({ attorney: a, why, load: n }) => make('option', { value: a.id, textContent: `${a.name} (${why.length ? `fits ${why.join(' and ')}` : 'available'}, ${n} open)` })));
+    const other = make('input', { value: e.other, maxLength: 80, 'aria-label': `Other party for ${e.name}` });
+    const chosenOne = () => s.attorneys.find((a) => a.id === pick.value);
+    return make('div', {}, make('b', { textContent: e.name }), make('small', { textContent: [e.topic, e.area, e.progress].filter(Boolean).join(', ') }),
+      e.other ? null : make('div', { className: 'inline' }, make('label', {}, 'Other party, to check for conflicts', other), button('Save', () => change('PATCH', `enquiries/${e.id}`, { other: other.value }))),
+      e.other && !best.length ? make('p', { className: 'hint', textContent: 'No attorney on the list is free of conflicts and available.' }) : null,
+      best.length ? make('div', { className: 'acts' }, pick, button('Allocate', () => change('POST', `allocate/${e.id}`, { attorney: pick.value }, 'Allocated.'), true),
+        button('Ask if available', () => { const a = chosenOne(); if (!waNumber(a.phone)) throw new Error('Add their WhatsApp number first.'); return toWhatsApp(a.phone, `Good day ${first(a.name)}, this is BBM Legal. We have a matter that may suit you: ${[e.topic, e.area, e.progress].filter(Boolean).join(', ')}. Please check these names for conflicts and tell us whether you are available: ${e.name} and ${e.other}.`); })) : null);
+  });
+
+  const form = make('form', {}, make('div', { className: 'fields' }, field('Name', { name: 'name', required: true, maxLength: 80 }), field('Law firm', { name: 'firm', maxLength: 80 }), field('WhatsApp number', { name: 'phone', type: 'tel', maxLength: 20 }), field('Types of matter, with commas', { name: 'matters', maxLength: 200 }), field('Courts or areas, with commas', { name: 'areas', maxLength: 200 }), field('Languages', { name: 'languages', maxLength: 120 }), field('Names they cannot act for or against', { name: 'conflicts', maxLength: 600 })), make('div', { className: 'acts' }, make('button', { className: 'main', textContent: 'Add attorney' })));
+  form.onsubmit = (e) => { e.preventDefault(); act(form.querySelector('button'), () => change('POST', 'attorneys', Object.fromEntries(new FormData(form)), 'Attorney added.')); };
+  const team = s.attorneys.map((a) => make('div', {}, make('b', { textContent: a.name }), make('small', { textContent: [a.firm, a.matters, a.areas, a.languages, `${s.enquiries.filter((e) => e.attorney === a.id && e.status !== 'Closed').length} open`].filter(Boolean).join(' · ') }),
+    make('div', { className: 'acts' }, button(a.available === 'Yes' ? 'Available' : 'Not available', () => change('PATCH', `attorneys/${a.id}`, { available: a.available === 'Yes' ? 'No' : 'Yes' }, `${a.name} is now ${a.available === 'Yes' ? 'not available' : 'available'}.`)), button('Remove', () => { if (confirm(`Remove ${a.name} from the list?`)) return change('DELETE', `attorneys/${a.id}`, {}, 'Removed.'); }))));
+
+  const texts = [...Object.entries(AUTOMATIC).map(([k, [name, text]]) => [k, name, text]), ...Object.entries(QUICK).map(([k, [name, , text]]) => [k, `${name}, shortcut /${k}`, text])].map(([key, name, text]) => {
+    const box = area(s.texts[key] || text, name);
+    return make('div', {}, make('b', { textContent: name }), box, make('div', { className: 'acts' }, copy(() => fill(box.value, s.open)), button('Save wording', () => change('POST', 'texts', { key, text: box.value }, 'Saved.'))));
+  });
+  const stat = (n, text) => make('div', { className: 'pane tile' }, make('b', { textContent: n }), make('span', { textContent: text }));
+  return [head('WhatsApp', 'Messages to 083 762 7112: replies, follow-ups and attorneys, in one place.', button('Open WhatsApp Web', () => { if (demo) say('Demonstration: WhatsApp Web would open.'); else open('https://web.whatsapp.com', '_blank', 'noopener'); })),
+    make('div', { className: 'stats' }, stat(waitingNow.length, 'waiting for a reply'), stat(follow.length, 'follow-ups due'), stat(wanting.length, 'need an attorney'), stat(s.chats.filter((c) => c.direction === 'out' && c.at.startsWith(s.today)).length, 'sent today')),
+    ...waitingNow,
+    make('div', { className: 'grid' }, paste, pane('b', make('h2', { textContent: 'Follow-ups due' }), list(follow, 'Nobody is due today.')),
+      pane('full', make('h2', { textContent: 'Allocate an attorney' }), list(wanting, 'No matter is waiting for an attorney.')),
+      pane('full', make('h2', { textContent: 'Attorneys' }), list(team, 'No attorneys yet.'), make('details', {}, make('summary', { textContent: 'Add an attorney' }), form)),
+      pane('full', make('h2', { textContent: 'Automatic replies' }), make('p', { className: 'hint', textContent: 'WhatsApp sends the first two by itself once they are in the free WhatsApp Business app. There, open Business tools, then Greeting message, Away message or Quick replies, and paste the text. A quick reply appears when you type its shortcut. The website assistant already answers by itself.' }), make('details', {}, make('summary', { textContent: 'Show and change the wording' }), list(texts, '')))),
+  ];
+}
+
+const TABS = { today: ['Today', today], desk: ['Enquiries', desk, () => s.enquiries.filter((e) => e.status === 'New').length], whatsapp: ['WhatsApp', whatsapp, () => chatsWaiting().length], email: ['Email', email, () => waiting().length], documents: ['Documents', documents], reports: ['Reports', reports], settings: ['Settings', settings] };
+const current = () => (location.hash === '#whatsapp' && s && !s.local ? 'today' : pageName());
+const pageName = () => (TABS[location.hash.slice(1)] ? location.hash.slice(1) : 'today');
 
 function show() {
   if (!s) return;
   const tab = current();
-  $('tabs').replaceChildren(...Object.entries(TABS).map(([id, [name, , count]]) => { const a = make('a', { href: `#${id}` }, name, count?.() ? make('i', { textContent: count() }) : null); if (id === tab) a.setAttribute('aria-current', 'page'); return a; }));
+  $('tabs').replaceChildren(...Object.entries(TABS).filter(([id]) => s.local || id !== 'whatsapp').map(([id, [name, , count]]) => { const a = make('a', { href: `#${id}` }, name, count?.() ? make('i', { textContent: count() }) : null); if (id === tab) a.setAttribute('aria-current', 'page'); return a; }));
   view.replaceChildren(...TABS[tab][1]().filter(Boolean));
   document.title = `${TABS[tab][0]} | BBM Agents`;
 }

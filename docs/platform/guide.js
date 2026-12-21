@@ -1,5 +1,5 @@
 // The guided demonstration. It presses the platform's real buttons, on made-up people.
-import { api, demo, ready } from './api.js?v=3';
+import { api, demo, ready } from './api.js?v=4';
 
 const $ = (id) => document.getElementById(id), view = $('view');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -9,10 +9,10 @@ async function type(el, text) { if (!el) return; look(el); for (let i = 1; i <= 
 const card = (name) => [...view.querySelectorAll('.item')].find((c) => c.querySelector('b').textContent === name);
 
 // The screen changes just after the address does, so a step waits for its own screen.
-const TITLE = { today: 'Today', desk: 'Enquiries', email: 'Email', documents: 'Documents', reports: 'Reports', settings: 'Settings' };
+const TITLE = { today: 'Today', desk: 'Enquiries', whatsapp: 'WhatsApp', email: 'Email', documents: 'Documents', reports: 'Reports', settings: 'Settings' };
 const STEPS = [
   ['today', 'Start here every morning', 'Today counts the new people, the emails waiting, the consultations ahead and the tasks due. Press a number to go straight there.'],
-  ['desk', 'A booking comes in', 'A client books on the website and their message reaches your WhatsApp. Copy it and paste it here. The platform fills in the details by itself.', 'Paste a booking', async () => {
+  ['desk', 'A booking comes in', 'An attorney books on the website and their message reaches your WhatsApp. Copy it and paste it here. The platform fills in the details by itself.', 'Paste a booking', async () => {
     const { spare } = await (await api('GET', 'state')).json();
     const box = view.querySelector('details'); box.open = true;
     await type(box.querySelector('textarea'), `Website booking BBM-DEMO-0001\nName: Nomsa Madeup\nPhone: 082 000 5555\nEmail: nomsa@example.com\nHelp needed: Divorce\nConsultation: ${spare}\nMeet by: WhatsApp video`);
@@ -22,6 +22,11 @@ const STEPS = [
     const c = card('Nomsa Madeup') ?? card('Pieter Sample'); look(c); await wait(700);
     const pick = c.querySelector('.acts select');
     if (pick) { pick.value = 'Confirm the time'; [...c.querySelectorAll('button')].find((b) => b.textContent === 'Open WhatsApp').click(); } else { const stage = c.querySelector('select'); stage.value = 'Consultation booked'; stage.dispatchEvent(new Event('change')); }
+  }],
+  ['whatsapp', 'Answer a WhatsApp', 'Paste a message that reached 083 762 7112. The agent works out what the person wants, adds them to the desk and prepares the reply. Follow-ups, attorneys and the automatic replies are on this screen too.', 'Paste a WhatsApp', async () => {
+    const f = view.querySelector('#paste'); f.elements.phone.value = '082 000 8888'; f.elements.name.value = 'Musa Fabricated';
+    await type(f.elements.text, 'Hello, I need an attorney for a client in Pretoria. Can you allocate one?'); await wait(900); f.querySelector('button').click(); await wait(600);
+    look([...view.querySelectorAll('article.mail')].find((m) => m.textContent.includes('Musa Fabricated')));
   }],
   ['email', 'Answer an email', 'Paste an email sent to the firm. The platform works out what the person wants and prepares the reply. You read it, change what you like and send it from your own email.', 'Paste an email', async () => {
     const f = view.querySelector('form.mail'); f.elements.email.value = 'kabelo@example.com'; f.elements.name.value = 'Kabelo Invented'; f.elements.subject.value = 'Please help';

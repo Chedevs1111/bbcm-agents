@@ -14,8 +14,10 @@ Please contact me to arrange a first conversation.`;
 
 test('reads every line the website sends', () => {
   assert.deepEqual(readEnquiry(MESSAGE), {
-    name: 'Thandi Example', phone: '082 000 0000', topic: 'Divorce', time: 'Morning', safe: 'WhatsApp only', email: '', slot: '', how: '', ref: 'BBM-261219-4K7Q',
+    name: 'Thandi Example', phone: '082 000 0000', topic: 'Divorce', time: 'Morning', safe: 'WhatsApp only', email: '', slot: '', how: '', ref: 'BBM-261219-4K7Q', firm: '', area: '', want: '', progress: '',
   });
+  const referral = readEnquiry('Website enquiry BBM-1\nFirm: Example Inc\nCourt or area: Pretoria\nRequest: Both\nStage: Defended');
+  assert.deepEqual([referral.firm, referral.area, referral.want, referral.progress], ['Example Inc', 'Pretoria', 'Both', 'Defended']);
   assert.equal(readEnquiry('Hi, I need help').name, '');
 });
 
