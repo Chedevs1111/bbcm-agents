@@ -83,7 +83,7 @@ export function makeDocument(id, given = {}, day = '') {
   const missing = doc.fields.filter((f) => !data[f]);
   if (missing.length) throw new Error(`Please fill in: ${missing.join(', ')}`);
   const body = [para(run('BBM LEGAL', '<w:b/><w:color w:val="8A6A12"/><w:spacing w:val="60"/><w:sz w:val="26"/>')),
-    para(run(`083 762 7112   |   info@bbcmsummons.co.za${day ? `   |   ${day}` : ''}`, '<w:color w:val="5D6677"/><w:sz w:val="18"/>'), '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="8" w:color="C9A227"/></w:pBdr><w:spacing w:after="320"/>'),
+    para(run(`083 762 7112   |   enquiries@bbm.africa${day ? `   |   ${day}` : ''}`, '<w:color w:val="5D6677"/><w:sz w:val="18"/>'), '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="8" w:color="C9A227"/></w:pBdr><w:spacing w:after="320"/>'),
     para(run(doc.title.replace(' (draft)', ''), '<w:color w:val="0F1F3D"/><w:sz w:val="44"/>'), '<w:spacing w:after="200"/>'), ...doc.build(data).map(block)].join('');
   return {
     name: `BBM-${doc.id}${day ? `-${day}` : ''}.docx`, title: doc.title, type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

@@ -11,9 +11,9 @@
   "triggers": { "crons": ["*/5 * * * *"] },
   "observability": { "enabled": true },
   "vars": {
-    "MAIL_HOST": "mail.bbcmsummons.co.za",
-    "MAIL_USER": "info@bbcmsummons.co.za",
-    "WEBSITES": "https://chedevs1111.github.io",
+    "MAIL_HOST": "mail.bbm.africa",
+    "MAIL_USER": "enquiries@bbm.africa",
+    "WEBSITES": "https://chedevs1111.github.io, https://bbm.africa",
     "PLATFORM_URL": "https://bbm-agents.bbm-legal.workers.dev"
   }
 }

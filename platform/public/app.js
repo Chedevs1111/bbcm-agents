@@ -1,6 +1,7 @@
 // The platform's screens. Everything on them came from strangers' emails and forms, so it is only ever added as text, never as HTML.
-import { api, backup, changePassword, demo, ready, restore, signOut } from './api.js?v=4';
+import { api, backup, changePassword, demo, ready, restore, signOut } from './api.js?v=5';
 import { AUTOMATIC, FOLLOW, QUICK, fill, suggest } from './whatsapp.mjs';
+import { MAILBOXES } from './mailboxes.mjs';
 import { STATUSES, canUse, conflicts, doubleBooked, readEnquiry, slotText, toCsv, toIcs, waNumber } from './enquiries.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -132,25 +133,29 @@ function desk() {
 
 // ---- Email ----
 function pasteEmail() {
-  const form = make('form', { className: 'pane mail' }, make('h2', { textContent: 'Paste an email' }), make('div', { className: 'fields' }, field('From (email address)', { name: 'email', type: 'email', required: true, maxLength: 120 }), field('Name', { name: 'name', maxLength: 80 }), field('Subject', { name: 'subject', maxLength: 200 })), make('p'), field('Email text', { name: 'text', required: true }, 'textarea'), make('div', { className: 'acts' }, make('button', { className: 'main', textContent: 'Prepare the reply' })));
+  const form = make('form', { className: 'pane mail' }, make('h2', { textContent: 'Paste an email' }), make('div', { className: 'fields' }, make('label', {}, 'Sent to', make('select', { name: 'to' }, ...Object.values(MAILBOXES).map(([a]) => make('option', { textContent: a })))), field('From (email address)', { name: 'email', type: 'email', required: true, maxLength: 120 }), field('Name', { name: 'name', maxLength: 80 }), field('Subject', { name: 'subject', maxLength: 200 })), make('p'), field('Email text', { name: 'text', required: true }, 'textarea'), make('div', { className: 'acts' }, make('button', { className: 'main', textContent: 'Prepare the reply' })));
   form.onsubmit = (e) => { e.preventDefault(); act(form.querySelector('button'), () => change('POST', 'messages', Object.fromEntries(new FormData(form)), 'The reply is ready below.')); };
   return form;
 }
 
 function email() {
   const open = waiting().sort((a, b) => b.urgent - a.urgent);
-  return [s.local ? head('Email', `Paste an email sent to ${s.mailbox.user}. The agent works out what it wants, adds bookings to the desk and prepares the reply.`) : head('Email', `The agent reads ${s.mailbox.user} every five minutes. It answers bookings, open times and blank forms. Everything else waits for you here.`, button('Check now', async () => { const { result } = await (await api('POST', 'mail', {})).json(); await load(); say(result === '0 new' ? 'No new email.' : `Mailbox: ${result}.`); })),
+  return [s.local ? head('Email', `Paste an email sent to ${Object.values(MAILBOXES).map(([a]) => a).join(', ')}. The agent works out what it wants, adds bookings to the desk and prepares the reply.`) : head('Email', `The agent reads ${s.mailbox.user} every five minutes. It answers bookings, open times and blank forms. Everything else waits for you here.`, button('Check now', async () => { const { result } = await (await api('POST', 'mail', {})).json(); await load(); say(result === '0 new' ? 'No new email.' : `Mailbox: ${result}.`); })),
     s.local ? pasteEmail() : null,
     open.length ? null : make('p', { className: 'ok', textContent: 'No emails are waiting for you.' }),
     ...open.map((m) => {
       const text = make('textarea', { value: m.draft, 'aria-label': `Reply to ${m.name || m.address}`, placeholder: 'Write a reply' });
-      return make('article', { className: 'pane mail' }, make('header', {}, make('h3', { textContent: m.subject || 'No subject' }), m.urgent ? make('b', { className: 'warn', textContent: 'Urgent' }) : null, make('small', { textContent: `${m.name ? `${m.name}, ` : ''}${m.address}, ${m.at}` })),
+      return make('article', { className: 'pane mail' }, make('header', {}, make('h3', { textContent: m.subject || 'No subject' }), m.urgent ? make('b', { className: 'warn', textContent: 'Urgent' }) : null, make('small', { textContent: `${m.name ? `${m.name}, ` : ''}${m.address}, ${m.at}${m.to ? `, to ${m.to}` : ''}` })),
         m.intent === 'suspect' ? make('p', { className: 'warn', textContent: 'The sender could not be verified. This may be a fake address.' }) : null,
-        make('div', { className: 'letter', textContent: m.body || '(empty)', tabIndex: 0 }), m.draft ? make('p', { className: m.docs?.length ? 'warn' : 'hint', textContent: s.local ? `The agent thinks: ${m.intent}. ${m.docs?.length ? 'Download the form below and attach it. ' : ''}Check the reply before you send it.` : 'The reply below is a draft written by AI. Check every word before you send it.' }) : null, text,
+        make('div', { className: 'letter', textContent: m.body || '(empty)', tabIndex: 0 }), m.draft ? make('p', { className: m.docs?.length ? 'warn' : 'hint', textContent: s.local ? `The agent thinks: ${m.intent}. ${m.docs?.length ? 'Download the form below and attach it. ' : ''}Check the reply, then send it from ${m.to ?? s.mailbox.user}.` : 'The reply below is a draft written by AI. Check every word before you send it.' }) : null, text,
         s.local ? make('div', { className: 'acts' }, button('Open in email app', () => mailTo(m.address, /^re:/i.test(m.subject) ? m.subject : `Re: ${m.subject || 'your email'}`, text.value), true), m.docs.map((id) => button(`Download ${s.documents.find((d) => d.id === id).title.toLowerCase()}`, () => download({ id, fields: {} }))),
           button(m.book ? 'Sent: book the time' : 'Mark as sent', () => change('POST', `messages/${m.id}/send`, { text: text.value }, m.book ? 'Booked.' : 'Marked as sent.')), button('No reply needed', () => change('POST', `messages/${m.id}/close`, {}, 'Closed.')))
           : make('div', { className: 'acts' }, button('Send reply', () => { if (confirm(`Send this reply to ${m.address}?`)) return change('POST', `messages/${m.id}/send`, { text: text.value }, 'Reply sent.'); }, true), button('No reply needed', () => change('POST', `messages/${m.id}/close`, {}, 'Closed.'))));
     }),
+    s.local ? pane('', make('h2', { textContent: 'Automatic email replies' }), make('p', { className: 'hint', textContent: 'Your mail host sends these by itself, day and night. In its control panel open Autoresponders, add one for each address and paste the text. If it asks for an interval, choose 24 hours, so one person gets one reply a day.' }), make('details', {}, make('summary', { textContent: 'Show and change the wording' }), list(Object.entries(MAILBOXES).map(([key, [address, use, text]]) => {
+      const box = make('textarea', { value: s.texts[key] || text, 'aria-label': `Automatic reply for ${address}` });
+      return make('div', {}, make('b', { textContent: address }), make('small', { textContent: use }), box, make('div', { className: 'acts' }, button('Copy', async () => { await navigator.clipboard.writeText(box.value); say(`Copied. Paste it into the autoresponder for ${address}.`); }), button('Save wording', () => change('POST', 'texts', { key, text: box.value }, 'Saved.'))));
+    }), ''))) : null,
     pane('', make('h2', { textContent: 'Handled' }), list(s.messages.filter((m) => m.status !== 'waiting' && m.intent !== 'told the firm').slice(0, 60).map((m) => make('details', {}, make('summary', { textContent: `${m.direction === 'in' ? 'From' : 'To'} ${m.name || m.address}: ${m.subject}` }), make('small', { textContent: `${m.at}, ${m.intent || m.status}${m.status === 'automatic' ? ', sent by the agent' : ''}` }), make('div', { className: 'letter', textContent: m.body }))), 'Nothing yet.'))];
 }
 

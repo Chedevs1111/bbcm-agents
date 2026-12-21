@@ -6,9 +6,9 @@
 import { isCourtDay } from './deadlines.mjs';
 import { readEnquiry, slotText } from './enquiries.mjs';
 import { DOCUMENTS } from './documents.mjs';
+import { BOOKING_PAGE, MAILBOXES, boxOf } from './mailboxes.mjs';
 
 const DAY = 864e5;
-export const BOOKING_PAGE = 'https://chedevs1111.github.io/bbcm-website/booking.html';
 
 /** South African clock (UTC+2 all year), whatever the server uses. */
 export function clock(ms = Date.now()) {
@@ -42,6 +42,7 @@ export const REPLIES = {
     ? `${hello(name)}\n\nThank you for contacting BBM Legal. These times are open for a consultation:\n\n${slots.map((s, i) => `${i + 1}. ${slotText(s)}`).join('\n')}\n\nReply with 1, 2 or 3 to book one, or choose another time here: ${BOOKING_PAGE}${SIGN}`
     : `${hello(name)}\n\nThank you for contacting BBM Legal. We have no open times in the next few weeks, so a person will contact you.${SIGN}`,
   documents: (name, docs) => `${hello(name)}\n\nHere is what you asked for: ${docs.map((d) => d.title.toLowerCase()).join(', ')}.\n\nIf you would like to talk it through, you can book a consultation here: ${BOOKING_PAGE}${SIGN}`,
+  claim: (name) => `${hello(name)}\n\nThank you for your email about a claim. We received it and a person will reply.\n\nPlease send us the names of both sides, the claim or case number, the date it happened, and a short description, with the papers you already have.${SIGN}`,
   receipt: (name) => `${hello(name)}\n\nThank you for your email. We received it and a person will reply.\n\nTo book a consultation, choose a time here: ${BOOKING_PAGE}\nFor our document checklist, reply with the word "checklist".${SIGN}`,
 };
 
@@ -51,7 +52,7 @@ export const fresh = (text) => text.split(/\n(?:>|On .{5,120}wrote:|-{2,} ?Origi
 /** Machines, newsletters, bounces and the firm itself never get a reply, or two robots could write to each other for ever. */
 export function ignoreReason(mail, own) {
   const h = mail.headers;
-  if (!mail.email || mail.email === own.toLowerCase()) return 'from the firm itself';
+  if (!mail.email || mail.email === own.toLowerCase() || Object.values(MAILBOXES).some(([a]) => a === mail.email)) return 'from the firm itself';
   if (/^(mailer-daemon|postmaster|no-?reply|do-?not-?reply|bounce|notifications?|newsletter)/i.test(mail.email)) return 'automatic sender';
   if ((h['auto-submitted'] && !/^no/i.test(h['auto-submitted'])) || /bulk|list|junk|auto_reply/i.test(h.precedence ?? '') || h['list-id'] || h['list-unsubscribe'] || h['x-autoreply']) return 'automatic message';
   return '';
@@ -76,6 +77,7 @@ export function understand(mail, offer = []) {
   const docs = DOCUMENTS.filter((d) => d.auto && d.words.test(both));
   if (docs.length) return { intent: 'asked for documents', urgent, docs: docs.map((d) => d.id) };
   if (/\b(book(ing)?|appointment|consult(ation)?|meeting|available times?)\b/i.test(both)) return { intent: 'wants a consultation', urgent };
+  if (boxOf(mail.headers.to) === 'claims') return { intent: 'claim', urgent };
   return { intent: 'other', urgent };
 }
 

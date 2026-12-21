@@ -25,4 +25,4 @@ INSERT INTO settings (key, value) VALUES
   ('times', '09:00, 11:00, 14:00'),
   ('closed', '2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-28, 2026-12-29, 2026-12-30, 2026-12-31'),
   ('auto_confirm', 'Yes'), ('auto_reply', 'Yes'), ('auto_documents', 'Yes'), ('auto_reminders', 'Yes'),
-  ('report_time', '17:00'), ('report_to', 'info@bbcmsummons.co.za');
+  ('report_time', '17:00'), ('report_to', 'enquiries@bbm.africa');

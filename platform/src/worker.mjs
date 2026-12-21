@@ -167,7 +167,7 @@ async function answer(env, mail, uid) {
     return;
   }
   // Everything else waits for a person. The sender gets one receipt a day, and the AI prepares a draft.
-  if (may && today.n === 0) await tryEmail(env, { ...reply, text: REPLIES.receipt(mail.name) }, { intent: 'receipt', auto: true });
+  if (may && today.n === 0) await tryEmail(env, { ...reply, text: (seen.intent === 'claim' ? REPLIES.claim : REPLIES.receipt)(mail.name) }, { intent: 'receipt', auto: true });
   if (env.AI && seen.intent !== 'suspect') {
     try {
       const out = await env.AI.run(MODEL, { max_tokens: 350, messages: [{ role: 'system', content: DRAFT_PROMPT }, { role: 'user', content: `From: ${mail.name}\nSubject: ${mail.subject}\n\n${fresh(mail.text).slice(0, 3000)}` }] });

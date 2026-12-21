@@ -26,6 +26,8 @@ From this folder, signed in to the firm's Cloudflare account:
 4. `npx wrangler secret put PLATFORM_PASSWORD` and type a password of 12 characters or more. Until then nobody can sign in.
 5. `npx wrangler secret put MAIL_PASSWORD` and type the mailbox password of `MAIL_USER`. Until then no email is read or sent.
 
+It reads one mailbox, enquiries@bbm.africa. At the mail host, forward bookings@bbm.africa and claims@bbm.africa to it: the agent sees which address was used. Then switch off the host's own automatic replies, so nobody gets two.
+
 The first check only notes where the mailbox ends, so old email is never answered. To change the password, repeat step 4: everyone is signed out.
 
 ## Check

@@ -100,7 +100,7 @@ test('a website booking is confirmed at once, blocks that time and emails the cl
   const toClient = p.mail.sent.find((m) => m.to === 'thandi@example.com');
   assert.match(toClient.text, /confirmed for/);
   assert.match(toClient.raw, /Auto-Submitted: auto-replied/);
-  assert.ok(p.mail.sent.some((m) => m.to === 'info@bbcmsummons.co.za' && /New booking/.test(m.subject)));
+  assert.ok(p.mail.sent.some((m) => m.to === 'enquiries@bbm.africa' && /New booking/.test(m.subject)));
   assert.deepEqual(await (await p.site(r)).json(), { confirmed: true, emailed: false }, 'sending twice changes nothing');
   assert.equal(p.rows('SELECT * FROM enquiries').length, 1);
 });
@@ -265,7 +265,7 @@ test('email: addresses and subjects cannot smuggle commands; accents and html ar
 
 test('the platform uses the same desk logic and design as the public pages', () => {
   const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8');
-  for (const f of ['app.js', 'app.css', 'whatsapp.mjs']) assert.equal(read(`../platform/public/${f}`), read(`../docs/platform/${f}`), f);
+  for (const f of ['app.js', 'app.css', 'whatsapp.mjs', 'mailboxes.mjs']) assert.equal(read(`../platform/public/${f}`), read(`../docs/platform/${f}`), f);
   assert.equal(read('../docs/platform/deadlines.mjs'), read('../src/deadlines.mjs'));
   for (const f of ['enquiries.mjs', 'glass.css', 'glass.js', 'logo.svg']) assert.equal(read(`../platform/public/${f}`), read(`../docs/${f}`), f);
 });

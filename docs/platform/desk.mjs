@@ -3,9 +3,10 @@
  * It prepares messages. A person sends them from their own WhatsApp or email app.
  */
 import { addDays, clock, list, openSlots, REPLIES, report, understand } from './agent.mjs';
+import { MAILBOXES, boxOf } from './mailboxes.mjs';
 import { DOCUMENTS, makeDocument } from './documents.mjs';
 import { STATUSES, conflicts, readEnquiry, slotText, waNumber } from './enquiries.mjs';
-import { AUTOMATIC, FOLLOW, QUICK, barred, readWhatsApp } from './whatsapp.mjs?v=4';
+import { AUTOMATIC, FOLLOW, QUICK, barred, readWhatsApp } from './whatsapp.mjs?v=5';
 
 const BOOKED = 'Consultation booked';
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -16,7 +17,7 @@ const trim = (v, n) => String(v ?? '').trim().slice(0, n);
 
 export const blank = () => ({
   enquiries: [], messages: [], tasks: [], reports: [], log: [], chats: [], attorneys: [], texts: {},
-  settings: { times: '09:00, 11:00, 14:00', closed: '2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-28, 2026-12-29, 2026-12-30, 2026-12-31', report_time: '17:00', report_to: 'info@bbcmsummons.co.za' },
+  settings: { times: '09:00, 11:00, 14:00', closed: '2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-28, 2026-12-29, 2026-12-30, 2026-12-31', report_time: '17:00', report_to: MAILBOXES.enquiries[0] },
 });
 
 const log = (st, now, who, what) => { st.log.unshift({ at: now.at, who, what: trim(what, 300) }); st.log.length = Math.min(st.log.length, 1500); };
@@ -57,12 +58,12 @@ const personal = (text) => text.replace("This is an automatic reply from the fir
 
 /** Works out what a pasted email wants and prepares the reply. Anything unusual gets no draft, only a person. */
 function readEmail(st, now, body) {
-  const mail = { headers: {}, email: trim(body.email, 120).toLowerCase(), name: trim(body.name, 80), subject: trim(body.subject, 200), text: trim(body.text, 6000) };
+  const mail = { headers: { to: body.to }, email: trim(body.email, 120).toLowerCase(), name: trim(body.name, 80), subject: trim(body.subject, 200), text: trim(body.text, 6000) };
   if (!EMAIL.test(mail.email)) throw new Error('Type the email address it came from');
   if (!mail.text) throw new Error('Paste the email first');
   const last = st.messages.find((m) => m.address === mail.email && m.offer);
   const seen = understand(mail, last?.offer ?? []);
-  const m = { id: crypto.randomUUID(), at: now.at, direction: 'in', address: mail.email, name: mail.name, subject: mail.subject, body: mail.text, intent: seen.intent, status: 'waiting', draft: '', urgent: seen.urgent, offer: null, docs: seen.docs ?? [], book: '' };
+  const m = { id: crypto.randomUUID(), at: now.at, direction: 'in', address: mail.email, name: mail.name, to: MAILBOXES[boxOf(body.to)][0], subject: mail.subject, body: mail.text, intent: seen.intent, status: 'waiting', draft: '', urgent: seen.urgent, offer: null, docs: seen.docs ?? [], book: '' };
   const wanted = seen.booking ?? (seen.slot && { name: mail.name || mail.email, slot: seen.slot });
   if (wanted) {
     const person = st.enquiries.find((e) => wanted.ref && e.ref === wanted.ref) ?? add(st, now, { ...wanted, email: mail.email }, 'email');
@@ -73,7 +74,7 @@ function readEmail(st, now, body) {
     m.draft = bookable ? REPLIES.confirmed(person) : REPLIES.received(person);
   } else if (seen.docs) m.draft = REPLIES.documents(mail.name, seen.docs.map((id) => DOCUMENTS.find((d) => d.id === id)));
   else if (seen.intent === 'wants a consultation') { m.offer = free(st, now).slice(0, 3); m.draft = REPLIES.offer(mail.name, m.offer); }
-  else m.draft = REPLIES.receipt(mail.name);
+  else m.draft = (seen.intent === 'claim' ? REPLIES.claim : REPLIES.receipt)(mail.name);
   m.draft = personal(m.draft);
   if (seen.urgent) task(st, now, `URGENT email from ${mail.name || mail.email}`, now.day);
   st.messages.unshift(m);
@@ -133,8 +134,9 @@ export function tick(st, ms = Date.now()) {
 export function handle(st, method, path, body = {}, ms = Date.now()) {
   const now = clock(ms), [what, id, action] = path.split('/'), route = `${method} ${what}`;
   st.chats ??= []; st.attorneys ??= []; st.texts ??= {}; // desks saved before WhatsApp was added
+  if (st.settings.report_to === 'info@bbcmsummons.co.za') st.settings.report_to = MAILBOXES.enquiries[0]; // the address changed in December 2026
   const find = (all) => all.find((x) => x.id === id) ?? (() => { throw new Error('That is no longer here'); })();
-  if (route === 'GET state') return structuredClone({ ...st, local: true, today: now.day, open: free(st, now).slice(0, 60), mailbox: { on: false, user: 'info@bbcmsummons.co.za' }, log: st.log.slice(0, 60), tasks: st.tasks.filter((t) => !t.done || t.done === now.day).sort((a, b) => (a.due < b.due ? -1 : 1)), documents: DOCUMENTS.map(({ id: i, title, fields, auto }) => ({ id: i, title, fields, auto: Boolean(auto) })) });
+  if (route === 'GET state') return structuredClone({ ...st, local: true, today: now.day, open: free(st, now).slice(0, 60), mailbox: { on: false, user: MAILBOXES.enquiries[0] }, log: st.log.slice(0, 60), tasks: st.tasks.filter((t) => !t.done || t.done === now.day).sort((a, b) => (a.due < b.due ? -1 : 1)), documents: DOCUMENTS.map(({ id: i, title, fields, auto }) => ({ id: i, title, fields, auto: Boolean(auto) })) });
   if (route === 'POST enquiries') return { id: add(st, now, body, 'desk').id };
   if (route === 'PATCH enquiries') { put(st, now, find(st.enquiries), clean(body)); return {}; }
   if (route === 'DELETE enquiries') { const gone = find(st.enquiries); st.chats = st.chats.filter((c) => c.person !== gone.id); st.enquiries = st.enquiries.filter((e) => e !== gone); if (gone.email) st.messages = st.messages.filter((m) => m.address !== gone.email); st.tasks = st.tasks.filter((t) => !t.title.includes(gone.name)); st.log = st.log.filter((l) => !l.what.includes(gone.name)); return {}; }
@@ -147,7 +149,7 @@ export function handle(st, method, path, body = {}, ms = Date.now()) {
     return {};
   }
   if (route === 'POST follow') { const e = find(st.enquiries), step = (e.step ?? 0) + 1; if (step > FOLLOW.length) throw new Error('All follow-ups were sent'); sent(st, now, e, body.text, step); return {}; }
-  if (route === 'POST texts') { if (!(body.key in AUTOMATIC) && !(body.key in QUICK)) throw new Error('Unknown reply'); st.texts[body.key] = trim(body.text, 1000); return {}; }
+  if (route === 'POST texts') { if (!(body.key in AUTOMATIC) && !(body.key in QUICK) && !(body.key in MAILBOXES)) throw new Error('Unknown reply'); st.texts[body.key] = trim(body.text, 2000); return {}; }
   if (route === 'POST attorneys' || route === 'PATCH attorneys') {
     const d = Object.fromEntries(Object.entries(ATTORNEY).filter(([k]) => k in body).map(([k, n]) => [k, trim(body[k], n)]));
     if ('name' in d && !d.name) throw new Error('A name is needed');
